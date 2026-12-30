@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Heart, MessageSquare, Pin, Lock } from "lucide-react";
+import { ArrowLeft, Heart, MessageSquare, Pin } from "lucide-react";
 import { Section } from "@/components/ui/section";
 import { Button } from "@/components/ui/button";
-import { getCurrentUser, getCurrentMembership, tierAllows } from "@/lib/auth";
+import { requireMember } from "@/lib/auth";
 import { getRoomBySlug, getPosts } from "@/lib/community-data";
-import { MEMBERSHIP_TIERS } from "@/lib/constants";
 
 // Member-specific content: never statically cache this page, or one
 // member's dashboard could be served to another.
@@ -24,53 +23,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-function tierLabel(tierId: string): string {
-  return MEMBERSHIP_TIERS.find((t) => t.id === tierId)?.name ?? tierId;
-}
-
 export default async function RoomPage({ params }: Props) {
   const { slug } = await params;
+  const { user } = await requireMember(`/community/rooms/${slug}`);
+
   const room = await getRoomBySlug(slug);
-
   if (!room) notFound();
-
-  const user = await getCurrentUser();
-  const membership = user ? await getCurrentMembership(user.id) : null;
-  const activeTierId = membership?.tierId ?? "transformher";
-
-  // Tier gate — a member who lands on a room above their tier gets an
-  // upgrade prompt rather than the room contents.
-  if (!tierAllows(activeTierId, room.tierRequired)) {
-    return (
-      <Section variant="warm" size="lg">
-        <div className="max-w-md mx-auto text-center">
-          <div className="w-16 h-16 rounded-2xl bg-warm-100 flex items-center justify-center mx-auto mb-6">
-            <Lock className="h-8 w-8 text-warm-400" />
-          </div>
-          <h1 className="text-3xl font-semibold text-warm-900">{room.name}</h1>
-          <p className="mt-4 text-warm-500 font-[family-name:var(--font-body)]">
-            This room is part of the{" "}
-            <span className="font-medium text-plum-400">
-              {tierLabel(room.tierRequired)}
-            </span>{" "}
-            tier. Upgrade to join the conversation.
-          </p>
-          <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-            <Link href="/overcomeher/membership">
-              <Button variant="primary" size="lg">
-                View Membership Options
-              </Button>
-            </Link>
-            <Link href="/community">
-              <Button variant="outline" size="lg">
-                Back to Dashboard
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </Section>
-    );
-  }
 
   const posts = await getPosts(slug);
 
@@ -105,7 +63,7 @@ export default async function RoomPage({ params }: Props) {
           <div className="flex items-start gap-4">
             <div className="w-10 h-10 rounded-full bg-blush-100 flex items-center justify-center flex-shrink-0">
               <span className="text-sm font-semibold text-blush-500 font-[family-name:var(--font-body)]">
-                {user?.fullName
+                {user.fullName
                   ? user.fullName
                       .split(" ")
                       .slice(0, 2)

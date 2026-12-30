@@ -15,38 +15,16 @@ create table public.profiles (
 );
 
 alter table public.profiles enable row level security;
-create policy "Public profiles are viewable by everyone" on public.profiles for select using (true);
+-- Profiles hold email addresses, so a member can only read her own.
+create policy "Users can view own profile" on public.profiles for select using (auth.uid() = id);
 create policy "Users can update own profile" on public.profiles for update using (auth.uid() = id);
 
--- Tiers
-create table public.tiers (
-  id text primary key,
-  name text not null,
-  slug text unique not null,
-  description text not null default '',
-  price_monthly integer not null default 0,
-  price_yearly integer not null default 0,
-  stripe_price_id_monthly text,
-  stripe_price_id_yearly text,
-  features jsonb not null default '[]',
-  sort_order integer not null default 0
-);
-
-alter table public.tiers enable row level security;
-create policy "Tiers are viewable by everyone" on public.tiers for select using (true);
-
--- Seed tiers
--- Prices are stored in cents to avoid floating-point rounding on money.
-insert into public.tiers (id, name, slug, description, price_monthly, price_yearly, features, sort_order) values
-  ('nurturher', 'NurturHER', 'nurturher', 'A gentle, self-paced entry into your healing journey', 1997, 19900, '["Monthly healing theme + journaling prompts", "Access to community support spaces", "Guided challenges for building habits", "Entry to the ReadHER Book Club", "Monthly group gathering (virtual)"]', 1),
-  ('transformher', 'TransformHER', 'transformher', 'For the woman who''s doing the work and ready for more', 4797, 47900, '["Everything in NurturHER, plus:", "Monthly Live Community Sessions", "Guided group reflection + intentional conversation", "Weekly journal prompts + accountability check-ins", "Integration activities + practice space", "Priority event access"]', 2),
-  ('ascendher', 'AscendHER', 'ascendher', 'High-touch coaching, deep transformation, intimate access', 9700, 97000, '["Everything in TransformHER, plus:", "Live Coaching with Jazmine + Chris Marvel", "Private coaching community for direct support", "Hot seat coaching + Q&A sessions", "Exclusive Deep Work exercises & assignments", "VIP access to live events"]', 3);
-
 -- Memberships
+-- There is one membership and it opens everything, so a row here is all that
+-- decides access. One row per member; the site updates it from Stripe.
 create table public.memberships (
   id uuid default uuid_generate_v4() primary key,
-  user_id uuid references public.profiles(id) on delete cascade not null,
-  tier_id text references public.tiers(id) not null,
+  user_id uuid references public.profiles(id) on delete cascade not null unique,
   stripe_subscription_id text,
   status text not null default 'active' check (status in ('active', 'canceled', 'past_due', 'trialing')),
   current_period_end timestamptz,
@@ -64,7 +42,6 @@ create table public.rooms (
   slug text unique not null,
   description text not null default '',
   type text not null default 'discussion' check (type in ('discussion', 'library', 'events', 'announcement')),
-  tier_required text references public.tiers(id) not null,
   icon text not null default 'MessageCircle',
   sort_order integer not null default 0
 );
@@ -73,17 +50,17 @@ alter table public.rooms enable row level security;
 create policy "Rooms are viewable by authenticated users" on public.rooms for select using (auth.role() = 'authenticated');
 
 -- Seed rooms (must match COMMUNITY_ROOMS in src/lib/constants.ts)
-insert into public.rooms (name, slug, description, type, tier_required, icon, sort_order) values
-  ('Welcome Room', 'welcome', 'Introduce yourself and get welcomed into the community.', 'discussion', 'nurturher', 'Heart', 1),
-  ('Monthly Theme', 'monthly-theme', 'Each month we explore a new healing or growth theme together.', 'discussion', 'nurturher', 'Sparkles', 2),
-  ('Prayer & Encouragement', 'prayer-encouragement', 'A sacred space to share prayer requests and uplift one another.', 'discussion', 'nurturher', 'HandHeart', 3),
-  ('ReadHER Book Club', 'book-club', 'Monthly reads and devotional studies for soul-deep growth.', 'discussion', 'nurturher', 'BookMarked', 4),
-  ('Journaling & Reflection', 'journaling', 'Guided prompts and space for deep personal reflection.', 'discussion', 'transformher', 'BookOpen', 5),
-  ('Healing Conversations', 'healing-conversations', 'Real talk about real healing — shame, guilt, identity, and becoming.', 'discussion', 'transformher', 'MessageCircle', 6),
-  ('Teaching Replays', 'replays', 'Full library of past workshops, teachings, and live session recordings.', 'library', 'transformher', 'Play', 7),
-  ('Moms, Marriage & Womanhood', 'moms-marriage-womanhood', 'For the woman navigating motherhood, marriage, and identity.', 'discussion', 'transformher', 'Users', 8),
-  ('Announcements', 'announcements', 'Community news, upcoming events, and important updates.', 'announcement', 'nurturher', 'Megaphone', 9),
-  ('Events & Live Sessions', 'events', 'Upcoming live gatherings, workshops, and special events.', 'events', 'nurturher', 'Calendar', 10);
+insert into public.rooms (name, slug, description, type, icon, sort_order) values
+  ('Welcome Room', 'welcome', 'Introduce yourself and get welcomed into the community.', 'discussion', 'Heart', 1),
+  ('Monthly Theme', 'monthly-theme', 'Each month we explore a new healing or growth theme together.', 'discussion', 'Sparkles', 2),
+  ('Prayer & Encouragement', 'prayer-encouragement', 'A sacred space to share prayer requests and uplift one another.', 'discussion', 'HandHeart', 3),
+  ('ReadHER Book Club', 'book-club', 'Monthly reads and devotional studies for soul-deep growth.', 'discussion', 'BookMarked', 4),
+  ('Journaling & Reflection', 'journaling', 'Guided prompts and space for deep personal reflection.', 'discussion', 'BookOpen', 5),
+  ('Healing Conversations', 'healing-conversations', 'Real talk about real healing: shame, guilt, identity, and becoming.', 'discussion', 'MessageCircle', 6),
+  ('Teaching Replays', 'replays', 'Full library of past workshops, teachings, and live session recordings.', 'library', 'Play', 7),
+  ('Moms, Marriage & Womanhood', 'moms-marriage-womanhood', 'For the woman navigating motherhood, marriage, and identity.', 'discussion', 'Users', 8),
+  ('Announcements', 'announcements', 'Community news, upcoming events, and important updates.', 'announcement', 'Megaphone', 9),
+  ('Events & Live Sessions', 'events', 'Upcoming live gatherings, workshops, and special events.', 'events', 'Calendar', 10);
 
 -- Posts
 create table public.posts (
@@ -121,7 +98,6 @@ create table public.resources (
   description text not null default '',
   type text not null default 'guide' check (type in ('replay', 'worksheet', 'guide', 'audio', 'video')),
   url text not null default '',
-  tier_required text references public.tiers(id) not null,
   room_id uuid references public.rooms(id) on delete set null,
   created_at timestamptz default now() not null
 );
@@ -137,7 +113,6 @@ create table public.events (
   date timestamptz not null,
   duration integer not null default 60,
   type text not null default 'gathering' check (type in ('workshop', 'gathering', 'teaching', 'special')),
-  tier_required text references public.tiers(id) not null,
   recording_url text,
   created_at timestamptz default now() not null
 );
@@ -213,3 +188,21 @@ $$ language plpgsql security definer;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute procedure public.handle_new_user();
+
+-- Access
+-- The site reads and writes every table from the server with the service role,
+-- after it has checked that she is a member. The browser only signs people in,
+-- so the public keys get no table access. Newer Supabase projects give the
+-- service role nothing by default, which is why it is granted here.
+do $$
+declare
+  t text;
+begin
+  foreach t in array array[
+    'profiles', 'memberships', 'rooms', 'posts', 'comments', 'resources', 'events',
+    'speaking_inquiries', 'quiz_submissions', 'contact_messages', 'newsletter_subscribers'
+  ] loop
+    execute format('revoke all on table public.%I from anon, authenticated', t);
+    execute format('grant select, insert, update, delete on table public.%I to service_role', t);
+  end loop;
+end $$;

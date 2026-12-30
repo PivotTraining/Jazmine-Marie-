@@ -1,46 +1,31 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { safeRedirectPath } from "@/lib/safe-redirect";
+import { getSessionSupabase } from "@/lib/supabase-session";
 
+/**
+ * Where Google, Facebook and the confirm-your-email link send people back to.
+ * getSessionSupabase() writes the session cookies onto the response.
+ */
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const next = searchParams.get("next") ?? "/community";
+  const next = safeRedirectPath(searchParams.get("next"));
 
   if (code) {
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-    if (!supabaseUrl || !supabaseAnonKey) {
-      return NextResponse.redirect(`${origin}/login?error=auth_failed`);
-    }
-
-    const supabase = createClient(supabaseUrl, supabaseAnonKey);
-
-    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
-
-    if (!error && data.session) {
-      const response = NextResponse.redirect(`${origin}${next}`);
-
-      // Set auth cookies for middleware to read
-      response.cookies.set("sb-access-token", data.session.access_token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        maxAge: data.session.expires_in,
-        path: "/",
-      });
-
-      response.cookies.set("sb-refresh-token", data.session.refresh_token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        maxAge: 60 * 60 * 24 * 30, // 30 days
-        path: "/",
-      });
-
-      return response;
+    try {
+      const supabase = await getSessionSupabase();
+      const { error } = await supabase.auth.exchangeCodeForSession(code);
+      if (!error) return NextResponse.redirect(`${origin}${next}`);
+      console.error("Sign-in link could not be completed", error.message);
+    } catch (error) {
+      console.error("Sign-in callback failed", error);
     }
   }
 
-  return NextResponse.redirect(`${origin}/login?error=auth_failed`);
+  // Happens when she opens the confirmation email on a different device from
+  // the one she signed up on. Her email is still confirmed, so she can sign in.
+  const loginUrl = new URL("/login", origin);
+  loginUrl.searchParams.set("error", "auth_failed");
+  loginUrl.searchParams.set("redirect", next);
+  return NextResponse.redirect(loginUrl);
 }

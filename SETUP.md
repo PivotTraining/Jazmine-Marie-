@@ -26,11 +26,11 @@ Supabase runs the database and login system.
 4. Paste it into the SQL editor and click **Run**.
 
 You should see "Success. No rows returned." That's correct — it created
-12 tables and seeded the 3 membership tiers and 10 community rooms.
+11 tables and seeded the 10 community rooms.
 
 To confirm: click **Table Editor** in the sidebar. You should see tables
-including `profiles`, `tiers`, `rooms`, `memberships`, and `quiz_submissions`.
-Click `tiers` — it should show NurturHER, TransformHER, and AscendHER.
+including `profiles`, `rooms`, `memberships`, and `quiz_submissions`.
+Click `rooms`. It should show 10 rows.
 
 ---
 
@@ -110,12 +110,22 @@ The "Continue with Google" button on `/login` now works.
 
 ---
 
-## 6. Connect Stripe to memberships
+## 6. Connect Stripe to the membership
 
-The three membership products and their payment links are already created in
-your Stripe account, and the Join page buttons point at them. The remaining
-piece is the **webhook** — that's what tells the site "this person paid, give
-them access."
+There is one membership, at $19.97 a month. The Join page charges the Stripe
+price in `src/lib/constants.ts` (`MEMBERSHIP.stripePriceId`). In Stripe, open
+that price and check three things:
+
+- it is $19.97, monthly, and active
+- its product is named **OvercomeHER Circle**, because that name shows at checkout
+- the two older membership prices and all three old payment links are off, so
+  nobody can join at an old price
+
+Then turn on the customer portal (**Settings** → **Billing** → **Customer
+portal**) with cancellation allowed. The "Manage billing or cancel" button opens it.
+
+The last piece is the **webhook**, which tells the site when someone cancels
+or a payment fails.
 
 1. Go to **[dashboard.stripe.com](https://dashboard.stripe.com)** → **Developers**
    → **Webhooks** → **Add endpoint**.
@@ -182,5 +192,5 @@ Check Stripe → Developers → Webhooks → click your endpoint → look at rec
 deliveries for failures. A 401 means `STRIPE_WEBHOOK_SECRET` is wrong or missing.
 
 **`/community` shows demo content instead of real posts.**
-Expected until people actually start posting. The rooms and tiers are seeded,
+Expected until people actually start posting. The rooms are seeded,
 but posts and comments are created by members using the site.

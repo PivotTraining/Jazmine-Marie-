@@ -4,7 +4,8 @@ import { Mic, Users, Heart, ArrowRight, Sparkles, ShieldCheck, Check } from "luc
 import { Section } from "@/components/ui/section";
 import { Button } from "@/components/ui/button";
 import { AnimateOnScroll } from "@/components/ui/animate-on-scroll";
-import { SIGNATURE_TOPICS, MEMBERSHIP_TIERS, IMAGES } from "@/lib/constants";
+import { MembershipCard } from "@/components/membership-card";
+import { SIGNATURE_TOPICS, MEMBERSHIP, IMAGES } from "@/lib/constants";
 
 export default function HomePage() {
   return (
@@ -24,7 +25,7 @@ export default function HomePage() {
                 Build more self-trust. Break healthier patterns. Live with more <span className="text-blush-400 italic">clarity</span>.
               </h1>
               <p className="mt-6 max-w-xl text-lg text-warm-500 leading-relaxed">
-                I create honest, practical spaces for women navigating identity, guilt, boundaries, burnout, relationships, faith, and personal growth—through speaking, facilitated experiences, and the OvercomeHER Circle.
+                I create honest, practical spaces for women navigating identity, guilt, boundaries, burnout, relationships, faith, and personal growth, through speaking, facilitated experiences, and the OvercomeHER Circle.
               </p>
               <div className="mt-8 flex flex-wrap gap-4">
                 <Link href="/healing-style-quiz"><Button variant="primary" size="lg">Take the Healing Style Quiz <ArrowRight className="h-5 w-5" /></Button></Link>
@@ -33,7 +34,7 @@ export default function HomePage() {
             </div>
             <div className="hidden lg:block">
               <div className="relative aspect-[4/5] rounded-3xl overflow-hidden shadow-2xl">
-                <Image src={IMAGES.jazmineHero} alt="Jazmine Marie — speaker, facilitator, and founder of OvercomeHER" fill className="object-cover" priority sizes="(max-width: 1024px) 0vw, 50vw" />
+                <Image src={IMAGES.jazmineHero} alt="Jazmine Marie, speaker, facilitator, and founder of OvercomeHER" fill className="object-cover" priority sizes="(max-width: 1024px) 0vw, 50vw" />
               </div>
             </div>
           </div>
@@ -83,7 +84,7 @@ export default function HomePage() {
               <h2 className="text-4xl md:text-5xl font-semibold text-warm-900 leading-tight">A community for women who want growth that shows up in <span className="italic text-blush-400">real life</span>.</h2>
               <p className="mt-6 text-lg text-warm-500 leading-relaxed">Build self-trust, strengthen boundaries, understand your patterns, practice healthier responses, and stay connected to women who are working on themselves too.</p>
               <ul className="mt-6 space-y-3">
-                {["Guided reflection and practical prompts", "Community spaces for honest conversation", "Live sessions and shared accountability", "Multiple membership levels as your needs change"].map((item) => <li key={item} className="flex items-start gap-3 text-warm-600"><Check className="h-5 w-5 text-sage-500 flex-shrink-0 mt-0.5" />{item}</li>)}
+                {["Guided reflection and practical prompts", "Community spaces for honest conversation", "Live sessions and shared accountability", "One membership that opens every room"].map((item) => <li key={item} className="flex items-start gap-3 text-warm-600"><Check className="h-5 w-5 text-sage-500 flex-shrink-0 mt-0.5" />{item}</li>)}
               </ul>
               <div className="mt-8"><Link href="/overcomeher"><Button variant="warm" size="lg">Explore OvercomeHER <ArrowRight className="h-5 w-5" /></Button></Link></div>
             </div>
@@ -113,22 +114,17 @@ export default function HomePage() {
 
       <Section variant="warm" size="lg">
         <AnimateOnScroll animation="fade-up">
-          <div className="text-center mb-16"><Image src={IMAGES.pinkBrushLogo} alt="OvercomeHER" width={64} height={64} className="mx-auto mb-4 rounded-full" /><p className="text-sm uppercase tracking-[0.25em] text-plum-400 font-medium">Membership</p><h2 className="mt-4 text-4xl md:text-5xl font-semibold text-warm-900">Find your place in <span className="italic text-blush-400">the circle</span></h2><p className="mt-4 max-w-2xl mx-auto text-lg text-warm-500">Start with the level of support that fits now. Monthly and annual billing are available, and every tier begins with a 7-day free trial.</p></div>
+          <div className="text-center mb-16"><Image src={IMAGES.pinkBrushLogo} alt="OvercomeHER" width={64} height={64} className="mx-auto mb-4 rounded-full" /><p className="text-sm uppercase tracking-[0.25em] text-plum-400 font-medium">Membership</p><h2 className="mt-4 text-4xl md:text-5xl font-semibold text-warm-900">Find your place in <span className="italic text-blush-400">the circle</span></h2><p className="mt-4 max-w-2xl mx-auto text-lg text-warm-500">There&apos;s one membership, and it includes everything. Your first {MEMBERSHIP.trialDays} days are free.</p></div>
         </AnimateOnScroll>
-        <div className="grid md:grid-cols-3 gap-8">
-          {MEMBERSHIP_TIERS.map((tier, i) => (
-            <AnimateOnScroll key={tier.id} animation="fade-up" delay={i * 120}>
-              <div className={`relative p-8 rounded-2xl h-full flex flex-col ${tier.highlighted ? "bg-warm-800 text-white ring-2 ring-blush-400" : "bg-white shadow-sm"}`}>
-                {tier.highlighted && <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-blush-400 text-white text-xs font-semibold uppercase tracking-wider">Most Popular</span>}
-                <h3 className="text-3xl font-semibold">{tier.name}</h3><p className={`mt-2 text-sm ${tier.highlighted ? "text-warm-200" : "text-warm-500"}`}>{tier.tagline}</p>
-                <div className="mt-6"><span className="text-4xl font-bold">${tier.priceMonthly}</span><span className={`text-sm ${tier.highlighted ? "text-warm-300" : "text-warm-400"}`}>/month</span></div>
-                <p className={`mt-1 text-sm ${tier.highlighted ? "text-blush-300" : "text-sage-500"}`}>7-day free trial</p>
-                <ul className="mt-6 space-y-2 flex-1">{tier.features.slice(0, 5).map((feature) => <li key={feature} className={`flex items-start gap-2 text-sm ${tier.highlighted ? "text-warm-200" : "text-warm-500"}`}><Heart className="h-4 w-4 flex-shrink-0 mt-0.5 text-blush-400" />{feature}</li>)}</ul>
-                <div className="mt-8"><Link href="/overcomeher/membership" className="block"><Button variant={tier.highlighted ? "warm" : "outline"} className="w-full">View {tier.name}</Button></Link></div>
-              </div>
-            </AnimateOnScroll>
-          ))}
-        </div>
+        <AnimateOnScroll animation="fade-up">
+          <MembershipCard
+            action={
+              <Link href="/overcomeher/membership" className="block">
+                <Button variant="warm" size="lg" className="w-full">See the membership <ArrowRight className="h-5 w-5" /></Button>
+              </Link>
+            }
+          />
+        </AnimateOnScroll>
       </Section>
 
       <section className="relative overflow-hidden bg-gradient-to-br from-plum-50 via-blush-50 to-warm-50">
@@ -141,7 +137,7 @@ export default function HomePage() {
 
       <Section variant="default" size="md">
         <AnimateOnScroll animation="scale">
-          <div className="max-w-2xl mx-auto text-center p-8 md:p-12 rounded-3xl bg-warm-50 border border-warm-100"><ShieldCheck className="h-10 w-10 text-sage-500 mx-auto" /><p className="mt-4 text-sm uppercase tracking-[0.25em] text-sage-500 font-semibold">Try before billing begins</p><h3 className="mt-4 text-2xl md:text-3xl font-semibold text-warm-900">Every membership starts with a 7-day free trial.</h3><p className="mt-4 text-warm-500 leading-relaxed">Your payment method is collected securely by Stripe. Cancel before the trial ends and you will not begin paid billing. If you continue, your chosen monthly or annual plan renews automatically until canceled.</p><div className="mt-6"><Link href="/overcomeher/membership"><Button variant="primary" size="lg">Explore Membership <ArrowRight className="h-5 w-5" /></Button></Link></div><p className="mt-4 text-xs text-warm-400">See Membership Terms for billing and cancellation details.</p></div>
+          <div className="max-w-2xl mx-auto text-center p-8 md:p-12 rounded-3xl bg-warm-50 border border-warm-100"><ShieldCheck className="h-10 w-10 text-sage-500 mx-auto" /><p className="mt-4 text-sm uppercase tracking-[0.25em] text-sage-500 font-semibold">Try before billing begins</p><h3 className="mt-4 text-2xl md:text-3xl font-semibold text-warm-900">Your membership starts with a {MEMBERSHIP.trialDays}-day free trial.</h3><p className="mt-4 text-warm-500 leading-relaxed">Your payment method is collected securely by Stripe. Cancel before the trial ends and you pay nothing. If you stay, your membership renews at ${MEMBERSHIP.priceMonthly} each month until you cancel.</p><div className="mt-6"><Link href="/overcomeher/membership"><Button variant="primary" size="lg">Explore Membership <ArrowRight className="h-5 w-5" /></Button></Link></div><p className="mt-4 text-xs text-warm-400">See Membership Terms for billing and cancellation details.</p></div>
         </AnimateOnScroll>
       </Section>
     </>

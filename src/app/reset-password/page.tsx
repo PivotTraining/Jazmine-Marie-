@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,16 @@ export default function ResetPasswordPage() {
   const [confirm, setConfirm] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+
+  // Creating the client reads the code from the emailed link and signs her in
+  // for this change. The code is short-lived, so don't wait for the form.
+  useEffect(() => {
+    try {
+      getBrowserSupabase();
+    } catch {
+      // Shown when she submits.
+    }
+  }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();

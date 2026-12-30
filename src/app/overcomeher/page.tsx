@@ -15,7 +15,7 @@ import {
 import { Section } from "@/components/ui/section";
 import { Button } from "@/components/ui/button";
 import { AnimateOnScroll } from "@/components/ui/animate-on-scroll";
-import { COMMUNITY_ROOMS, MEMBERSHIP_TIERS, IMAGES } from "@/lib/constants";
+import { COMMUNITY_ROOMS, MEMBERSHIP, IMAGES } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "OvercomeHER Circle",
@@ -48,13 +48,13 @@ export default function OvercomeHERPage() {
           </h1>
           <p className="mt-6 max-w-2xl mx-auto text-lg text-warm-300 leading-relaxed font-[family-name:var(--font-body)]">
             OvercomeHER Circle is a healing-centered membership community where
-            women come to do the real work — not perform wellness, but actually
-            heal, grow, and step into who they were always meant to be.
+            women come to do the real work of healing, growing, and stepping into
+            who they were always meant to be.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <Link href="/overcomeher/membership">
               <Button variant="warm" size="lg">
-                See Membership Options <ArrowRight className="h-5 w-5" />
+                See the Membership <ArrowRight className="h-5 w-5" />
               </Button>
             </Link>
           </div>
@@ -77,13 +77,13 @@ export default function OvercomeHERPage() {
               <p>
                 This is a space for women who are tired of performing strength and
                 ready to actually build it. Women who know that real growth starts
-                with honesty — with yourself, with God, and with a circle of women
+                with honesty with yourself, with God, and with a circle of women
                 who won&apos;t let you stay stuck.
               </p>
               <p>
                 Inside OvercomeHER, we journal through the hard things. We pray
                 through the heavy things. We learn from women who&apos;ve walked
-                the road. And we hold space for each other — because healing
+                the road. And we hold space for each other, because healing
                 wasn&apos;t meant to happen alone.
               </p>
             </div>
@@ -108,13 +108,13 @@ export default function OvercomeHERPage() {
           {[
             "Is done with surface-level wellness and wants real transformation",
             "Desires sisterhood, safety, and connection with women who get it",
-            "Is ready to take care of herself \u2014 for real this time",
+            "Is ready to take care of herself, for real this time",
             "Is craving structure and accountability to keep growth on track",
             "Knows healing matters but hasn\u2019t had the space to make it happen",
             "Believes in growth but needs a community to grow with",
             "Wants to be seen, not just followed",
             "Is a mother, wife, or caregiver running on fumes",
-            "Is ready to do the work \u2014 not just talk about it",
+            "Is ready to do the work and not only talk about it",
           ].map((item, index) => (
             <AnimateOnScroll key={item} animation="fade-up" delay={index * 80}>
               <div className="p-5 rounded-xl bg-white border border-warm-100 flex items-start gap-3 h-full">
@@ -162,7 +162,7 @@ export default function OvercomeHERPage() {
               icon: Shield,
               title: "A Safe Space",
               description:
-                "A moderated, tier-gated community built on trust, respect, and emotional safety.",
+                "A moderated, members-only community built on trust, respect, and emotional safety.",
             },
           ].map((item, index) => (
             <AnimateOnScroll key={item.title} animation="fade-up" delay={index * 100}>
@@ -243,9 +243,6 @@ export default function OvercomeHERPage() {
                 <p className="text-sm text-warm-500 font-[family-name:var(--font-body)]">
                   {room.description}
                 </p>
-                <span className="mt-3 inline-block text-xs font-medium uppercase tracking-wider text-plum-400 bg-plum-50 px-3 py-1 rounded-full font-[family-name:var(--font-body)]">
-                  {room.tierRequired}+ tier
-                </span>
               </div>
             </AnimateOnScroll>
           ))}
@@ -279,14 +276,14 @@ export default function OvercomeHERPage() {
               title: "Rebuild",
               subtitle: "Do the deep work",
               description:
-                "You engage with the content, the conversations, and the community. You begin rebuilding your habits, your boundaries, and your sense of self. The healing isn't just emotional — it's practical, spiritual, and lasting.",
+                "You engage with the content, the conversations, and the community. You begin rebuilding your habits, your boundaries, and your sense of self. The healing is emotional, practical, spiritual, and lasting.",
             },
             {
               step: "03",
               title: "Rise",
               subtitle: "Step into your becoming",
               description:
-                "You're not the same woman who walked in. You've done the work, built the habits, and found your people. Now you rise — not perfect, but whole. And you help others do the same.",
+                "You're not the same woman who walked in. You've done the work, built the habits, and found your people. Now you rise, and you rise whole. And you help others do the same.",
             },
           ].map((phase, index) => (
             <AnimateOnScroll key={phase.step} animation="fade-up" delay={index * 150}>
@@ -364,13 +361,13 @@ export default function OvercomeHERPage() {
               <span className="italic text-blush-300">the circle</span>?
             </h2>
             <p className="mt-6 max-w-2xl mx-auto text-lg text-warm-300 leading-relaxed font-[family-name:var(--font-body)]">
-              Choose the tier that meets you where you are. Every membership
-              includes community, content, and connection.
+              There&apos;s one membership, and it opens every room for ${MEMBERSHIP.priceMonthly} a month.
+              Your first {MEMBERSHIP.trialDays} days are free.
             </p>
             <div className="mt-8">
               <Link href="/overcomeher/membership">
                 <Button variant="warm" size="lg">
-                  View Membership Tiers <ArrowRight className="h-5 w-5" />
+                  See the Membership <ArrowRight className="h-5 w-5" />
                 </Button>
               </Link>
             </div>

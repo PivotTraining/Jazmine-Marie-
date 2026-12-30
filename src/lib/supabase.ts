@@ -1,3 +1,4 @@
+import { createBrowserClient } from "@supabase/ssr";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 let _serverSupabase: SupabaseClient | null = null;
@@ -18,22 +19,18 @@ export function getServerSupabase(): SupabaseClient {
   return _serverSupabase;
 }
 
-let _browserSupabase: SupabaseClient | null = null;
-
 /**
  * Browser-side Supabase client using anon key.
- * Use this for client components (auth, reads).
+ * Use this for client components (auth, reads). It keeps the session in
+ * cookies, which is what lets the server see who is signed in.
  */
-export function getBrowserSupabase(): SupabaseClient {
-  if (!_browserSupabase) {
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    if (!url || !anonKey) {
-      throw new Error("Supabase URL and Anon Key must be set");
-    }
-    _browserSupabase = createClient(url, anonKey);
+export function getBrowserSupabase() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !anonKey) {
+    throw new Error("Supabase URL and Anon Key must be set");
   }
-  return _browserSupabase;
+  return createBrowserClient(url, anonKey);
 }
 
 // Database types
@@ -49,7 +46,6 @@ export interface Profile {
 export interface Membership {
   id: string;
   user_id: string;
-  tier_id: string;
   stripe_subscription_id: string | null;
   status: "active" | "canceled" | "past_due" | "trialing";
   current_period_end: string | null;

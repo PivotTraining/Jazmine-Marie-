@@ -1,53 +1,74 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { createServerClient } from "@supabase/ssr";
+import { safeRedirectPath } from "@/lib/safe-redirect";
 
 const protectedPaths = ["/community"];
 const authPaths = ["/login"];
 
+/**
+ * Renews the member's session before a page renders, and keeps signed-out
+ * visitors out of the Circle. Whether she has a membership is checked on the
+ * pages themselves, with requireMember() in src/lib/auth.ts.
+ */
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isProtected = protectedPaths.some((path) => pathname.startsWith(path));
   const isAuthPage = authPaths.some((path) => pathname.startsWith(path));
+
+  const toLogin = () => {
+    const loginUrl = new URL("/login", request.url);
+    loginUrl.searchParams.set("redirect", pathname);
+    return NextResponse.redirect(loginUrl);
+  };
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   // Production member content fails closed when auth is unavailable.
   if (!supabaseUrl || !supabaseAnonKey) {
-    if (isProtected) {
-      const loginUrl = new URL("/login", request.url);
-      loginUrl.searchParams.set("redirect", pathname);
-      return NextResponse.redirect(loginUrl);
-    }
-    return NextResponse.next();
+    return isProtected ? toLogin() : NextResponse.next();
   }
 
-  const accessToken = request.cookies.get("sb-access-token")?.value;
+  let response = NextResponse.next({ request });
   let isAuthenticated = false;
 
-  if (accessToken) {
-    try {
-      const supabase = createClient(supabaseUrl, supabaseAnonKey);
-      const { data: { user }, error } = await supabase.auth.getUser(accessToken);
-      isAuthenticated = !error && Boolean(user);
-    } catch {
-      isAuthenticated = false;
-    }
+  try {
+    const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+          response = NextResponse.next({ request });
+          cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        },
+      },
+    });
+    const { data: { user }, error } = await supabase.auth.getUser();
+    isAuthenticated = !error && Boolean(user);
+  } catch {
+    isAuthenticated = false;
   }
 
-  if (isProtected && !isAuthenticated) {
-    const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("redirect", pathname);
-    return NextResponse.redirect(loginUrl);
-  }
+  // A redirect has to carry any renewed session cookies with it.
+  const withSession = (redirectResponse: NextResponse) => {
+    response.cookies.getAll().forEach((cookie) => redirectResponse.cookies.set(cookie));
+    redirectResponse.headers.set("Cache-Control", "private, no-store");
+    return redirectResponse;
+  };
+
+  if (isProtected && !isAuthenticated) return withSession(toLogin());
 
   if (isAuthPage && isAuthenticated) {
-    return NextResponse.redirect(new URL("/community", request.url));
+    const next = safeRedirectPath(request.nextUrl.searchParams.get("redirect"));
+    return withSession(NextResponse.redirect(new URL(next, request.url)));
   }
 
-  return NextResponse.next();
+  response.headers.set("Cache-Control", "private, no-store");
+  return response;
 }
 
 export const config = {
-  matcher: ["/community/:path*", "/login"],
+  matcher: ["/community/:path*", "/login", "/overcomeher/join"],
 };

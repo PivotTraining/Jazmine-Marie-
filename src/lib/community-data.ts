@@ -1,9 +1,9 @@
 import { COMMUNITY_ROOMS } from "./constants";
 import { isSupabaseConfigured } from "./auth";
 
-export interface Room { name: string; slug: string; description: string; type: string; tierRequired: string; icon: string; }
+export interface Room { name: string; slug: string; description: string; type: string; icon: string; }
 export interface Post { id: string; authorName: string; authorInitials: string; timeAgo: string; pinned: boolean; title: string; content: string; likes: number; comments: number; }
-export interface CommunityEvent { id: string; title: string; description: string; date: string; time: string; type: string; tierRequired: string; }
+export interface CommunityEvent { id: string; title: string; description: string; date: string; time: string; type: string; }
 
 function initialsFrom(name: string): string {
   return name.split(" ").filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? "").join("");
@@ -27,10 +27,10 @@ export async function getRooms(): Promise<Room[]> {
   try {
     const { getServerSupabase } = await import("./supabase");
     const { data, error } = await getServerSupabase().from("rooms")
-      .select("name, slug, description, type, tier_required, icon")
+      .select("name, slug, description, type, icon")
       .order("sort_order", { ascending: true });
     if (error || !data?.length) return fallback;
-    return data.map((r) => ({ name: r.name, slug: r.slug, description: r.description, type: r.type, tierRequired: r.tier_required, icon: r.icon }));
+    return data.map((r) => ({ name: r.name, slug: r.slug, description: r.description, type: r.type, icon: r.icon }));
   } catch { return fallback; }
 }
 
@@ -62,12 +62,12 @@ export async function getUpcomingEvents(): Promise<CommunityEvent[]> {
   try {
     const { getServerSupabase } = await import("./supabase");
     const { data, error } = await getServerSupabase().from("events")
-      .select("id, title, description, date, type, tier_required")
+      .select("id, title, description, date, type")
       .gte("date", new Date().toISOString()).order("date", { ascending: true }).limit(10);
     if (error || !data) return [];
     return data.map((e) => {
       const when = new Date(e.date);
-      return { id: e.id, title: e.title, description: e.description, date: when.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }), time: when.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZoneName: "short" }), type: e.type, tierRequired: e.tier_required };
+      return { id: e.id, title: e.title, description: e.description, date: when.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }), time: when.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZoneName: "short" }), type: e.type };
     });
   } catch { return []; }
 }
