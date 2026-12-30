@@ -390,8 +390,15 @@ returns void language sql security definer set search_path = '' as $$
   where c.user_id <> auth.uid() and c.blocked_at is null;
 $$;
 
+-- Someone who left or was blocked doesn't come up in search.
+create or replace function private.still_here(p_user uuid)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.community_members c
+    where c.user_id = p_user and c.blocked_at is null and (c.role = 'admin' or private.has_paid(c.user_id)));
+$$;
+
 revoke all on all functions in schema private from public;
-grant execute on function private.can_enter(), private.is_admin(), private.today(),
+grant execute on function private.can_enter(), private.is_admin(), private.today(), private.still_here(uuid),
   private.hidden_from_me(uuid), private.can_message(uuid) to authenticated;
 
 -- ---------------------------------------------------------------------------
@@ -699,7 +706,7 @@ returns jsonb language sql stable security invoker set search_path = '' as $$
       select x.* from public.community_posts x, q where q.ok and x.removed_at is null and not private.hidden_from_me(x.author_id)
         and (x.title ilike q.term or x.body ilike q.term) order by x.created_at desc limit 20) p), '[]'::jsonb),
     'people', coalesce((select jsonb_agg(private.author_json(c.user_id) order by c.display_name) from (
-      select x.user_id, x.display_name from public.community_members x, q where q.ok and x.display_name ilike q.term order by x.display_name limit 10) c), '[]'::jsonb),
+      select x.user_id, x.display_name from public.community_members x, q where q.ok and x.display_name ilike q.term and private.still_here(x.user_id) order by x.display_name limit 10) c), '[]'::jsonb),
     'events', coalesce((select jsonb_agg(private.event_json(e) order by e.starts_at desc) from (
       select x.* from public.community_events x, q where q.ok and (x.title ilike q.term or x.description ilike q.term) order by x.starts_at desc limit 10) e), '[]'::jsonb),
     'resources', coalesce((select jsonb_agg(jsonb_build_object('id', r.id, 'title', r.title, 'url', r.url) order by r.title) from (

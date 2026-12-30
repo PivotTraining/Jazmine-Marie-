@@ -235,10 +235,12 @@ select test.is((select count(*) from public.community_posts), 0::bigint, 'and th
 select test.is(test.try($$select public.community_chat('her-lounge')$$), 'no_access', 'an open chat window stops too');
 select test.is(test.try(format('select public.community_dm(%s)', :thread)), 'no_access', 'and so do private messages');
 reset role;
+select test.become('dana'); select test.is(jsonb_array_length(public.community_search('kim') -> 'people'), 0, 'and she stops coming up in search'); reset role;
 set role service_role;
 update public.memberships set status = 'active' where stripe_subscription_id = 'sub_kim';
 reset role;
 select test.become('kim'); select test.is(public.community_enter() ->> 'state', 'ok', 'pays again: back in, nothing lost'); reset role;
+select test.become('dana'); select test.is(jsonb_array_length(public.community_search('kim') -> 'people'), 1, 'and shows in search again'); reset role;
 
 -- Going too fast ---------------------------------------------------------------
 select test.become('kim');
