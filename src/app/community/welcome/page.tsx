@@ -18,7 +18,7 @@ export default async function WelcomePage() {
   if (entry.state === "ok") redirect("/community");
   if (entry.state !== "guidelines") redirect("/community/closed");
   return (
-    <div className="flex min-h-dvh items-center bg-pink-600 px-4 py-10">
+    <div className="flex min-h-[var(--oc-height)] items-center bg-pink-600 px-4 py-10">
       <div className="mx-auto max-w-2xl rounded-[2rem] bg-white p-7 sm:p-12">
         <h1 className="display text-4xl text-pink-600 sm:text-5xl">Before you come in</h1>
         <p className="mt-3 text-lg text-berry-800">Women talk about real things in here, so everybody agrees to these first.</p>

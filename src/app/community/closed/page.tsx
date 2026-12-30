@@ -10,7 +10,7 @@ export default async function ClosedPage() {
   if (state === "signed_out") redirect(signInPath("/community"));
   if (state === "ok" || state === "guidelines") redirect("/community");
   return (
-    <div className="flex min-h-dvh items-center bg-pink-600 px-4 py-10">
+    <div className="flex min-h-[var(--oc-height)] items-center bg-pink-600 px-4 py-10">
       <div className="mx-auto w-full max-w-xl rounded-[2rem] bg-white p-7 sm:p-12">
         {state === "unpaid" && (
           <>

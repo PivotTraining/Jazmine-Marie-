@@ -14,7 +14,7 @@ export default async function TestDoor({ searchParams }: { searchParams: Promise
   return (
     <div className="mx-auto max-w-3xl px-6 py-14 text-berry-900">
       <h1 className="text-5xl font-semibold">Pick who to walk in as</h1>
-      <p className="mt-4 text-lg">This page is only on the test copy. Every person and post inside is made up, nothing here is saved for good, and it starts over now and then.</p>
+      <p className="mt-4 text-lg">This page is only on the test copy. Every person and post inside is made up, and it all starts over every day.</p>
       {sentHere && <p className="mt-4 rounded-2xl bg-gold-200 p-4 font-semibold">You aren&apos;t signed in, so the community sent you out. On the real site this is <Link href="/login" className="underline">the sign-in page</Link>.</p>}
       <ul className="mt-8 grid gap-4 sm:grid-cols-2">
         {Object.entries(TEST_PEOPLE).map(([key, person]) => (

@@ -100,7 +100,7 @@ export function ItemMenu({ kind, id, author, mine, isAdmin, pinned, onEdit, onCh
               <button type="button" disabled={pending || !reason} onClick={() => run(() => reportItem(kind, id, reason, note), "done")} className="btn btn-pink btn-small mt-3">{pending ? "Sending…" : "Send report"}</button>
             </div>
           )}
-          <p role="status" className={`px-3 text-sm font-semibold ${message ? "py-2" : ""}`}>{message}</p>
+          <p role="status" className={`px-3 text-sm font-semibold ${message ? "py-2" : ""} ${step === "done" ? "pr-10 text-base" : ""}`}>{message}</p>
         </div>
       )}
     </div>

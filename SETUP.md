@@ -23,14 +23,25 @@ Supabase runs the database and login system.
 1. In your Supabase project, click **SQL Editor** in the left sidebar.
 2. Click **New query**.
 3. Open the file `src/lib/database.sql` from this repo, copy **all** of it.
-4. Paste it into the SQL editor and click **Run**.
-
-You should see "Success. No rows returned." That's correct — it created
-11 tables and seeded the 10 community rooms.
+4. Paste it into the SQL editor and click **Run**. You should see
+   "Success. No rows returned."
+5. Do the same with `supabase/community.sql`. That one builds the members'
+   community: the rooms, the chat, posts, events, private messages, and the
+   rules for who can see them. Run it after the first file, never before.
+6. Say who runs the community. Put in the email she signs in with, in small
+   letters, and click **Run**:
+   ```sql
+   insert into public.community_admin_emails (email) values ('her-email@example.com');
+   ```
+   She becomes an admin the first time she opens the community, as long as she
+   has confirmed that email. She can make other members admins from there.
 
 To confirm: click **Table Editor** in the sidebar. You should see tables
-including `profiles`, `rooms`, `memberships`, and `quiz_submissions`.
-Click `rooms`. It should show 10 rows.
+including `profiles`, `memberships`, `quiz_submissions` and `community_rooms`.
+Click `community_rooms`. It should show 7 rows.
+
+Don't run anything from `supabase/tests` here. Those files hold the made-up
+people and posts for the test copy.
 
 ---
 
