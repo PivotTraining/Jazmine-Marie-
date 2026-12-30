@@ -194,49 +194,6 @@ export default function SpeakingPage() {
         </div>
       </Section>
 
-      {/* Testimonials */}
-      <Section variant="default" size="lg">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-semibold text-warm-900">
-            What organizers are{" "}
-            <span className="italic text-blush-400">saying</span>
-          </h2>
-        </div>
-        <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-          {[
-            {
-              quote:
-                "Jazmine was the highlight of our entire conference. Women were in tears — the good kind. She has a gift for making a room of 300 women feel like an intimate conversation.",
-              name: "Pastor Michelle T.",
-              role: "Annual Women's Conference",
-            },
-            {
-              quote:
-                "We've never had a speaker connect with our team the way Jazmine did. She didn't just motivate — she gave us language for the things we were all feeling but couldn't name.",
-              name: "Sandra K.",
-              role: "Corporate Wellness Event",
-            },
-          ].map((testimonial) => (
-            <div
-              key={testimonial.name}
-              className="p-8 rounded-2xl bg-warm-50 border border-warm-100"
-            >
-              <p className="text-warm-600 leading-relaxed font-[family-name:var(--font-body)] italic">
-                &ldquo;{testimonial.quote}&rdquo;
-              </p>
-              <div className="mt-6 pt-4 border-t border-warm-200">
-                <p className="font-semibold text-warm-800 font-[family-name:var(--font-body)]">
-                  {testimonial.name}
-                </p>
-                <p className="text-sm text-warm-400 font-[family-name:var(--font-body)]">
-                  {testimonial.role}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </Section>
-
       {/* Inquiry Form */}
       <Section variant="warm" size="lg">
         <div className="max-w-2xl mx-auto">

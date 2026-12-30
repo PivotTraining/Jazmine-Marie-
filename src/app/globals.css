@@ -116,6 +116,8 @@
 }
 
 body {
+  /* Slide-in animations start off screen; don't let them widen the page on phones. */
+  overflow-x: clip;
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-body), system-ui, sans-serif;
@@ -126,6 +128,11 @@ body {
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-sans), Georgia, serif;
 }
+
+/* Long-form text: terms, privacy and disclaimer pages */
+.prose h1 { font-size: 2.5rem; line-height: 1.15; font-weight: 600; margin-bottom: 0.75rem; }
+.prose h2 { font-size: 1.625rem; line-height: 1.25; font-weight: 600; margin: 2.25rem 0 0.5rem; }
+.prose p { line-height: 1.7; margin-bottom: 0.75rem; max-width: 68ch; }
 
 html {
   scroll-behavior: smooth;
