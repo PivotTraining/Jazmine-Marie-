@@ -10,11 +10,16 @@ import {
   Sparkles,
   Calendar,
   Shield,
+  Megaphone,
+  Library,
+  HandHeart,
 } from "lucide-react";
 import { Section } from "@/components/ui/section";
 import { Button } from "@/components/ui/button";
 import { AnimateOnScroll } from "@/components/ui/animate-on-scroll";
-import { COMMUNITY_ROOMS, MEMBERSHIP, IMAGES } from "@/lib/constants";
+import { CIRCLE_ROOMS, MEMBERSHIP, IMAGES } from "@/lib/constants";
+
+const ROOM_ICONS = { Heart, Megaphone, Library, BookOpen, Sparkles, HandHeart, MessageCircle };
 
 export const metadata: Metadata = {
   title: "OvercomeHER Circle",
@@ -155,7 +160,7 @@ export default function OvercomeHERPage() {
               icon: Calendar,
               title: "Live Gatherings",
               description:
-                "Monthly workshops, prayer calls, and intimate group sessions led by Jazmine.",
+                "Monthly live sessions and a group gathering on Zoom, led by Jazmine.",
             },
             {
               icon: Shield,
@@ -229,22 +234,25 @@ export default function OvercomeHERPage() {
           </AnimateOnScroll>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {COMMUNITY_ROOMS.slice(0, 6).map((room, index) => (
-            <AnimateOnScroll key={room.slug} animation="fade-up" delay={index * 80}>
-              <div className="p-6 rounded-2xl bg-white border border-warm-100 hover:shadow-md transition-all h-full">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 rounded-xl bg-plum-50 flex items-center justify-center">
-                    <MessageCircle className="h-5 w-5 text-plum-400" />
+        <div className="flex flex-wrap justify-center gap-4">
+          {CIRCLE_ROOMS.map((room, index) => {
+            const Icon = ROOM_ICONS[room.icon];
+            return (
+              <AnimateOnScroll key={room.name} animation="fade-up" delay={index * 80} className="w-full sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.75rem)]">
+                <div className="p-6 rounded-2xl bg-white border border-warm-100 h-full">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-10 h-10 flex-shrink-0 rounded-xl bg-plum-50 flex items-center justify-center">
+                      <Icon className="h-5 w-5 text-plum-400" />
+                    </div>
+                    <h3 className="font-semibold text-warm-800">{room.name}</h3>
                   </div>
-                  <h3 className="font-semibold text-warm-800">{room.name}</h3>
+                  <p className="text-sm text-warm-700 font-[family-name:var(--font-body)]">
+                    {room.description}
+                  </p>
                 </div>
-                <p className="text-sm text-warm-700 font-[family-name:var(--font-body)]">
-                  {room.description}
-                </p>
-              </div>
-            </AnimateOnScroll>
-          ))}
+              </AnimateOnScroll>
+            );
+          })}
         </div>
       </Section>
 
