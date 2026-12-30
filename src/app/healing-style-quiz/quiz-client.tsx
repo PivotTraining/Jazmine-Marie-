@@ -119,7 +119,7 @@ export function HealingStyleQuiz() {
           </ul>
           <div className="mt-8"><Button size="lg" onClick={start}>Start the quiz <ArrowRight className="h-5 w-5" aria-hidden /></Button></div>
           <p className="mt-8 mx-auto max-w-xl text-sm text-warm-700 leading-relaxed">
-            This quiz is for reflection. It doesn&apos;t diagnose or treat anything. If you&apos;re in crisis, please don&apos;t start here. Call or text <a href="tel:988" className="font-semibold text-pink-700 underline">988</a>, or call <a href="tel:911" className="font-semibold text-pink-700 underline">911</a> if you&apos;re in danger.
+            This quiz is for reflection. It doesn&apos;t diagnose or treat anything. If you&apos;re in crisis, please don&apos;t start here. Call or text <a href="tel:988" className="font-semibold text-pink-700 underline">988</a>, or call <a href="tel:911" className="font-semibold text-pink-700 underline">911</a>{" "}if you&apos;re in danger.
           </p>
         </div>
       </section>
