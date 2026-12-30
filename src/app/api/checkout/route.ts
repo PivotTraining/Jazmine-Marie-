@@ -1,47 +1,36 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getCurrentUser } from "@/lib/auth";
-import { MEMBERSHIP_TIERS } from "@/lib/constants";
+import { getCurrentMembership, getCurrentUser } from "@/lib/auth";
+import { MEMBERSHIP } from "@/lib/constants";
+import { CIRCLE_PRODUCT } from "@/lib/membership";
 import { getStripe } from "@/lib/stripe";
 
+/** The join button posts here. One membership, one monthly price. */
 export async function POST(request: NextRequest) {
+  const origin = new URL(request.url).origin;
+
   try {
     const user = await getCurrentUser();
-    if (!user) return NextResponse.json({ error: "Please sign in before starting checkout." }, { status: 401 });
+    if (!user) return NextResponse.redirect(`${origin}/login?redirect=${encodeURIComponent("/overcomeher/join")}`, 303);
 
-    const formData = await request.formData();
-    const tierId = String(formData.get("tierId") || "");
-    const billing = String(formData.get("billing") || "monthly");
-    const tier = MEMBERSHIP_TIERS.find((item) => item.id === tierId);
-    if (!tier || !["monthly", "yearly"].includes(billing)) return NextResponse.json({ error: "Invalid membership selection" }, { status: 400 });
+    // She already has a membership, so don't start a second subscription.
+    if (await getCurrentMembership(user.id)) return NextResponse.redirect(`${origin}/community`, 303);
 
-    const origin = new URL(request.url).origin;
-    const lineItem = billing === "monthly"
-      ? { price: tier.stripePriceId, quantity: 1 }
-      : {
-          price_data: {
-            currency: "usd",
-            unit_amount: Math.round(tier.priceYearly * 100),
-            recurring: { interval: "year" as const },
-            product_data: { name: `OvercomeHER Circle — ${tier.name}`, description: tier.tagline },
-          },
-          quantity: 1,
-        };
-
+    const metadata = { product: CIRCLE_PRODUCT, user_id: user.id };
     const session = await getStripe().checkout.sessions.create({
       mode: "subscription",
       customer_email: user.email,
-      line_items: [lineItem],
+      line_items: [{ price: MEMBERSHIP.stripePriceId, quantity: 1 }],
       allow_promotion_codes: true,
-      metadata: { user_id: user.id, tier_id: tier.id, billing_interval: billing },
-      subscription_data: { trial_period_days: 7, metadata: { user_id: user.id, tier_id: tier.id, billing_interval: billing } },
-      success_url: `${origin}/community?checkout=success`,
+      metadata,
+      subscription_data: { trial_period_days: MEMBERSHIP.trialDays, metadata },
+      success_url: `${origin}/api/checkout/complete?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/overcomeher/join?checkout=canceled`,
     });
 
-    if (!session.url) return NextResponse.json({ error: "Checkout could not be started" }, { status: 500 });
+    if (!session.url) throw new Error("Stripe returned no checkout address");
     return NextResponse.redirect(session.url, 303);
   } catch (error) {
     console.error("Checkout creation failed", error);
-    return NextResponse.json({ error: "Checkout is temporarily unavailable. Please try again." }, { status: 500 });
+    return NextResponse.redirect(`${origin}/overcomeher/join?checkout=error`, 303);
   }
 }

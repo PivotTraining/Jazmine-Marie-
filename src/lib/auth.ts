@@ -1,5 +1,4 @@
-import { cookies } from "next/headers";
-import { createClient } from "@supabase/supabase-js";
+import { redirect } from "next/navigation";
 
 export interface CurrentUser {
   id: string;
@@ -9,9 +8,7 @@ export interface CurrentUser {
 }
 
 export interface CurrentMembership {
-  tierId: string;
-  tierName: string;
-  status: string;
+  status: "active" | "trialing";
   currentPeriodEnd: string | null;
 }
 
@@ -26,16 +23,10 @@ export function isSupabaseConfigured(): boolean {
 export async function getCurrentUser(): Promise<CurrentUser | null> {
   if (!isSupabaseConfigured()) return null;
 
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("sb-access-token")?.value;
-  if (!accessToken) return null;
-
   try {
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-    );
-    const { data: { user }, error } = await supabase.auth.getUser(accessToken);
+    const { getSessionSupabase } = await import("./supabase-session");
+    const supabase = await getSessionSupabase();
+    const { data: { user }, error } = await supabase.auth.getUser();
     if (error || !user) return null;
 
     return {
@@ -49,6 +40,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   }
 }
 
+/** The member's paid or trial membership, or null if she doesn't have one. */
 export async function getCurrentMembership(userId: string): Promise<CurrentMembership | null> {
   if (!isSupabaseConfigured()) return null;
 
@@ -56,28 +48,30 @@ export async function getCurrentMembership(userId: string): Promise<CurrentMembe
     const { getServerSupabase } = await import("./supabase");
     const { data, error } = await getServerSupabase()
       .from("memberships")
-      .select("tier_id, status, current_period_end, tiers(name)")
+      .select("status, current_period_end")
       .eq("user_id", userId)
       .in("status", ["active", "trialing"])
       .maybeSingle();
 
     if (error || !data) return null;
-    const tier = data.tiers as unknown as { name?: string } | null;
-
-    return {
-      tierId: data.tier_id,
-      tierName: tier?.name ?? data.tier_id,
-      status: data.status,
-      currentPeriodEnd: data.current_period_end,
-    };
+    return { status: data.status, currentPeriodEnd: data.current_period_end };
   } catch {
     return null;
   }
 }
 
-const TIER_RANK: Record<string, number> = { nurturher: 1, transformher: 2, ascendher: 3 };
+/**
+ * Gate for every page inside the Circle. There is one membership and it opens
+ * everything, so a page only needs to know that she has it.
+ *
+ * Not signed in goes to sign-in, signed in without a membership goes to join.
+ */
+export async function requireMember(path: string): Promise<{ user: CurrentUser; membership: CurrentMembership }> {
+  const user = await getCurrentUser();
+  if (!user) redirect(`/login?redirect=${encodeURIComponent(path)}`);
 
-export function tierAllows(memberTierId: string | null, requiredTier: string): boolean {
-  if (!memberTierId) return false;
-  return (TIER_RANK[memberTierId] ?? 0) >= (TIER_RANK[requiredTier] ?? 0);
+  const membership = await getCurrentMembership(user.id);
+  if (!membership) redirect("/overcomeher/join");
+
+  return { user, membership };
 }

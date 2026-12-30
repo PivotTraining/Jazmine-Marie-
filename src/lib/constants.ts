@@ -13,97 +13,60 @@ export const NAV_LINKS = [
   { label: "Contact", href: "/contact" },
 ] as const;
 
-export const MEMBERSHIP_TIERS = [
-  {
-    id: "nurturher",
-    name: "NurturHER",
-    tagline: "A gentle, self-paced entry into your healing journey",
-    description:
-      "For the woman who's just getting started on her growth journey. NurturHER gives you structure without pressure — a soft space to stay encouraged and consistent.",
-    priceMonthly: 19.97,
-    priceYearly: 199,
-    stripePaymentLink: "https://buy.stripe.com/fZu14nc4deM02b59nna3u0n",
-    stripePriceId: "price_1TGfZBERWdPcDJ1ZZZHaFMpa",
-    features: [
-      "Monthly healing theme + journaling prompts",
-      "Access to community support spaces",
-      "Guided challenges for building habits",
-      "Entry to the ReadHER Book Club",
-      "Monthly group gathering (virtual)",
-    ],
-    perfectFor: [
-      "Are just getting started on your growth journey",
-      "Want structure without pressure",
-      "Need a soft space to stay encouraged & consistent",
-    ],
-    highlighted: false,
-    cta: "Join NurturHER",
-    trialText: "7-day free trial",
-  },
-  {
-    id: "transformher",
-    name: "TransformHER",
-    tagline: "For the woman who's doing the work and ready for more",
-    description:
-      "You're beyond surface-level. You learn best in community and guided conversation. TransformHER gives you consistency, structure, and deeper self-discovery.",
-    priceMonthly: 47.97,
-    priceYearly: 479,
-    stripePaymentLink: "https://buy.stripe.com/9B628rd8h0Va7vp8jja3u0o",
-    stripePriceId: "price_1TGfZGERWdPcDJ1Z0stqmgbU",
-    features: [
-      "Everything in NurturHER, plus:",
-      "Monthly Live Community Sessions",
-      "Guided group reflection + intentional conversation",
-      "Weekly journal prompts + accountability check-ins",
-      "Integration activities + practice space",
-      "Priority event access",
-    ],
-    perfectFor: [
-      "Are ready to move beyond surface-level healing",
-      "Learn best in community and guided conversation",
-      "Crave consistency, structure, and deeper self-discovery",
-      "Want to stay accountable to your own evolution",
-    ],
-    highlighted: true,
-    cta: "Join TransformHER",
-    trialText: "7-day free trial",
-  },
-  {
-    id: "ascendher",
-    name: "AscendHER",
-    tagline: "High-touch coaching, deep transformation, intimate access",
-    description:
-      "You're ready to move beyond survival and step fully into your power. AscendHER is for women who want hands-on guidance, spiritual alignment, and next-level breakthroughs.",
-    priceMonthly: 97,
-    priceYearly: 970,
-    stripePaymentLink: "https://buy.stripe.com/bJebJ1gktgU8cPJeHHa3u0p",
-    stripePriceId: "price_1TGfZHERWdPcDJ1ZsmdjbzSv",
-    features: [
-      "Everything in TransformHER, plus:",
-      "Live Coaching with Jazmine + Chris Marvel",
-      "Private coaching community for direct support",
-      "Hot seat coaching + Q&A sessions",
-      "Exclusive Deep Work exercises & assignments",
-      "VIP access to live events",
-    ],
-    perfectFor: [
-      "Are ready to move beyond survival and step fully into your power",
-      "Want hands-on guidance & spiritual alignment",
-      "Crave deep accountability and next-level breakthroughs",
-    ],
-    highlighted: false,
-    cta: "Join AscendHER",
-    trialText: "7-day free trial",
-  },
+/**
+ * There is one membership at one monthly price, and it opens everything in the
+ * Circle. Change the price here and in Stripe together: stripePriceId is what
+ * a member is actually charged.
+ */
+export const MEMBERSHIP = {
+  name: "OvercomeHER Circle",
+  tagline: "One membership, and every room is open to you",
+  description:
+    "Each month we walk through one healing theme together, with journal prompts, live sessions, and women who will check on you.",
+  priceMonthly: 19.97,
+  stripePriceId: "price_1TGfZBERWdPcDJ1ZZZHaFMpa",
+  trialDays: 7,
+  features: [
+    "Every room, open to you from day one",
+    "A new healing theme every month, with scripture and questions to sit with",
+    "The Word + The Work, where we stay on one topic for a few weeks",
+    "Journal prompts and small practices to help you build new habits",
+    "HER Lounge, our open chat, for everyday talk and accountability check-ins",
+    "The ReadHER Room, with a book of the month and a reading plan",
+    "Monthly live sessions and a group gathering on Zoom",
+    "A Resource Library with worksheets, recordings and earlier topics",
+    "Priority access to events",
+  ],
+  perfectFor: [
+    "You're just getting started, or you've been doing the work and you're ready for more",
+    "You learn best in community and honest conversation",
+    "You want structure and consistency without pressure",
+    "You want women around you who will help you stay accountable to your own growth",
+  ],
+  cta: "Join the Circle",
+} as const;
+
+/**
+ * The rooms shown on the public OvercomeHER page. Names and order match the
+ * rooms members see, which are set up in supabase/community.sql.
+ */
+export const CIRCLE_ROOMS = [
+  { name: "Start Here", icon: "Heart", description: "Your first stop. Find out what the Circle is about and how to get around." },
+  { name: "Announcements", icon: "Megaphone", description: "News and Zoom calls. Add a call to your calendar right from the room." },
+  { name: "Resource Library", icon: "Library", description: "Worksheets, recordings and earlier topics, all in one place." },
+  { name: "ReadHER Room", icon: "BookOpen", description: "Our book of the month, with a reading plan and room to talk about it." },
+  { name: "Monthly Healing Theme", icon: "Sparkles", description: "What we're working on together this month, with scripture and questions to sit with." },
+  { name: "The Word + The Work", icon: "HandHeart", description: "Scripture and what's happening in the brain. We stay on one topic for a few weeks." },
+  { name: "HER Lounge", icon: "MessageCircle", description: "The open chat. Come in any time and talk." },
 ] as const;
 
+/** Used by the first version of the member pages, which the community build replaces. */
 export const COMMUNITY_ROOMS = [
   {
     name: "Welcome Room",
     slug: "welcome",
     description: "Introduce yourself and get welcomed into the community.",
     type: "discussion",
-    tierRequired: "nurturher",
     icon: "Heart",
   },
   {
@@ -111,7 +74,6 @@ export const COMMUNITY_ROOMS = [
     slug: "monthly-theme",
     description: "Each month we explore a new healing or growth theme together.",
     type: "discussion",
-    tierRequired: "nurturher",
     icon: "Sparkles",
   },
   {
@@ -119,7 +81,6 @@ export const COMMUNITY_ROOMS = [
     slug: "prayer-encouragement",
     description: "A sacred space to share prayer requests and uplift one another.",
     type: "discussion",
-    tierRequired: "nurturher",
     icon: "HandHeart",
   },
   {
@@ -127,7 +88,6 @@ export const COMMUNITY_ROOMS = [
     slug: "book-club",
     description: "Monthly reads and devotional studies for soul-deep growth. Currently reading: The Let Them Theory by Mel Robbins.",
     type: "discussion",
-    tierRequired: "nurturher",
     icon: "BookMarked",
   },
   {
@@ -135,15 +95,13 @@ export const COMMUNITY_ROOMS = [
     slug: "journaling",
     description: "Guided prompts and space for deep personal reflection. Your journal is your mirror.",
     type: "discussion",
-    tierRequired: "transformher",
     icon: "BookOpen",
   },
   {
     name: "Healing Conversations",
     slug: "healing-conversations",
-    description: "Real talk about real healing — shame, guilt, identity, and becoming.",
+    description: "Real talk about real healing: shame, guilt, identity, and becoming.",
     type: "discussion",
-    tierRequired: "transformher",
     icon: "MessageCircle",
   },
   {
@@ -151,7 +109,6 @@ export const COMMUNITY_ROOMS = [
     slug: "replays",
     description: "Full library of past workshops, teachings, and live session recordings.",
     type: "library",
-    tierRequired: "transformher",
     icon: "Play",
   },
   {
@@ -159,7 +116,6 @@ export const COMMUNITY_ROOMS = [
     slug: "moms-marriage-womanhood",
     description: "For the woman navigating motherhood, marriage, and identity.",
     type: "discussion",
-    tierRequired: "transformher",
     icon: "Users",
   },
   {
@@ -167,7 +123,6 @@ export const COMMUNITY_ROOMS = [
     slug: "announcements",
     description: "Community news, upcoming events, and important updates.",
     type: "announcement",
-    tierRequired: "nurturher",
     icon: "Megaphone",
   },
   {
@@ -175,7 +130,6 @@ export const COMMUNITY_ROOMS = [
     slug: "events",
     description: "Upcoming live gatherings, workshops, and special events.",
     type: "events",
-    tierRequired: "nurturher",
     icon: "Calendar",
   },
 ] as const;

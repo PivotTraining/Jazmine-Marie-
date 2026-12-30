@@ -10,12 +10,16 @@ import {
   Sparkles,
   Calendar,
   Shield,
-  Star,
+  Megaphone,
+  Library,
+  HandHeart,
 } from "lucide-react";
 import { Section } from "@/components/ui/section";
 import { Button } from "@/components/ui/button";
 import { AnimateOnScroll } from "@/components/ui/animate-on-scroll";
-import { COMMUNITY_ROOMS, MEMBERSHIP_TIERS, IMAGES } from "@/lib/constants";
+import { CIRCLE_ROOMS, MEMBERSHIP, IMAGES } from "@/lib/constants";
+
+const ROOM_ICONS = { Heart, Megaphone, Library, BookOpen, Sparkles, HandHeart, MessageCircle };
 
 export const metadata: Metadata = {
   title: "OvercomeHER Circle",
@@ -48,13 +52,13 @@ export default function OvercomeHERPage() {
           </h1>
           <p className="mt-6 max-w-2xl mx-auto text-lg text-warm-300 leading-relaxed font-[family-name:var(--font-body)]">
             OvercomeHER Circle is a healing-centered membership community where
-            women come to do the real work — not perform wellness, but actually
-            heal, grow, and step into who they were always meant to be.
+            women come to do the real work of healing, growing, and stepping into
+            who they were always meant to be.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <Link href="/overcomeher/membership">
               <Button variant="warm" size="lg">
-                See Membership Options <ArrowRight className="h-5 w-5" />
+                See the Membership <ArrowRight className="h-5 w-5" />
               </Button>
             </Link>
           </div>
@@ -69,7 +73,7 @@ export default function OvercomeHERPage() {
               This isn&apos;t another{" "}
               <span className="italic text-blush-400">online group</span>
             </h2>
-            <div className="mt-8 space-y-6 text-lg text-warm-500 leading-relaxed font-[family-name:var(--font-body)] text-left">
+            <div className="mt-8 space-y-6 text-lg text-warm-700 leading-relaxed font-[family-name:var(--font-body)] text-left">
               <p>
                 There are a thousand communities online telling you to &ldquo;level up&rdquo;
                 and &ldquo;boss up.&rdquo; OvercomeHER isn&apos;t one of them.
@@ -77,13 +81,13 @@ export default function OvercomeHERPage() {
               <p>
                 This is a space for women who are tired of performing strength and
                 ready to actually build it. Women who know that real growth starts
-                with honesty — with yourself, with God, and with a circle of women
+                with being honest with yourself, with God, and with a circle of women
                 who won&apos;t let you stay stuck.
               </p>
               <p>
                 Inside OvercomeHER, we journal through the hard things. We pray
                 through the heavy things. We learn from women who&apos;ve walked
-                the road. And we hold space for each other — because healing
+                the road. And we hold space for each other, because healing
                 wasn&apos;t meant to happen alone.
               </p>
             </div>
@@ -108,18 +112,18 @@ export default function OvercomeHERPage() {
           {[
             "Is done with surface-level wellness and wants real transformation",
             "Desires sisterhood, safety, and connection with women who get it",
-            "Is ready to take care of herself \u2014 for real this time",
+            "Is ready to take care of herself, for real this time",
             "Is craving structure and accountability to keep growth on track",
             "Knows healing matters but hasn\u2019t had the space to make it happen",
             "Believes in growth but needs a community to grow with",
             "Wants to be seen, not just followed",
             "Is a mother, wife, or caregiver running on fumes",
-            "Is ready to do the work \u2014 not just talk about it",
+            "Is ready to do the work and not only talk about it",
           ].map((item, index) => (
             <AnimateOnScroll key={item} animation="fade-up" delay={index * 80}>
               <div className="p-5 rounded-xl bg-white border border-warm-100 flex items-start gap-3 h-full">
                 <Heart className="h-5 w-5 text-blush-400 flex-shrink-0 mt-0.5" />
-                <span className="text-warm-600 font-[family-name:var(--font-body)]">
+                <span className="text-warm-800 font-[family-name:var(--font-body)]">
                   {item}
                 </span>
               </div>
@@ -156,13 +160,13 @@ export default function OvercomeHERPage() {
               icon: Calendar,
               title: "Live Gatherings",
               description:
-                "Monthly workshops, prayer calls, and intimate group sessions led by Jazmine.",
+                "Monthly live sessions and a group gathering on Zoom, led by Jazmine.",
             },
             {
               icon: Shield,
               title: "A Safe Space",
               description:
-                "A moderated, tier-gated community built on trust, respect, and emotional safety.",
+                "A moderated, members-only community built on trust, respect, and emotional safety.",
             },
           ].map((item, index) => (
             <AnimateOnScroll key={item.title} animation="fade-up" delay={index * 100}>
@@ -173,7 +177,7 @@ export default function OvercomeHERPage() {
                 <h3 className="mt-4 text-xl font-semibold text-warm-800">
                   {item.title}
                 </h3>
-                <p className="mt-2 text-warm-500 font-[family-name:var(--font-body)]">
+                <p className="mt-2 text-warm-700 font-[family-name:var(--font-body)]">
                   {item.description}
                 </p>
               </div>
@@ -230,25 +234,25 @@ export default function OvercomeHERPage() {
           </AnimateOnScroll>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {COMMUNITY_ROOMS.slice(0, 6).map((room, index) => (
-            <AnimateOnScroll key={room.slug} animation="fade-up" delay={index * 80}>
-              <div className="p-6 rounded-2xl bg-white border border-warm-100 hover:shadow-md transition-all h-full">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 rounded-xl bg-plum-50 flex items-center justify-center">
-                    <MessageCircle className="h-5 w-5 text-plum-400" />
+        <div className="flex flex-wrap justify-center gap-4">
+          {CIRCLE_ROOMS.map((room, index) => {
+            const Icon = ROOM_ICONS[room.icon];
+            return (
+              <AnimateOnScroll key={room.name} animation="fade-up" delay={index * 80} className="w-full sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.75rem)]">
+                <div className="p-6 rounded-2xl bg-white border border-warm-100 h-full">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-10 h-10 flex-shrink-0 rounded-xl bg-plum-50 flex items-center justify-center">
+                      <Icon className="h-5 w-5 text-plum-400" />
+                    </div>
+                    <h3 className="font-semibold text-warm-800">{room.name}</h3>
                   </div>
-                  <h3 className="font-semibold text-warm-800">{room.name}</h3>
+                  <p className="text-sm text-warm-700 font-[family-name:var(--font-body)]">
+                    {room.description}
+                  </p>
                 </div>
-                <p className="text-sm text-warm-500 font-[family-name:var(--font-body)]">
-                  {room.description}
-                </p>
-                <span className="mt-3 inline-block text-xs font-medium uppercase tracking-wider text-plum-400 bg-plum-50 px-3 py-1 rounded-full font-[family-name:var(--font-body)]">
-                  {room.tierRequired}+ tier
-                </span>
-              </div>
-            </AnimateOnScroll>
-          ))}
+              </AnimateOnScroll>
+            );
+          })}
         </div>
       </Section>
 
@@ -260,7 +264,7 @@ export default function OvercomeHERPage() {
               The transformation{" "}
               <span className="italic text-blush-400">journey</span>
             </h2>
-            <p className="mt-6 text-lg text-warm-500 font-[family-name:var(--font-body)]">
+            <p className="mt-6 text-lg text-warm-700 font-[family-name:var(--font-body)]">
               Every woman who enters OvercomeHER walks a path of becoming.
             </p>
           </div>
@@ -279,14 +283,14 @@ export default function OvercomeHERPage() {
               title: "Rebuild",
               subtitle: "Do the deep work",
               description:
-                "You engage with the content, the conversations, and the community. You begin rebuilding your habits, your boundaries, and your sense of self. The healing isn't just emotional — it's practical, spiritual, and lasting.",
+                "You engage with the content, the conversations, and the community. You begin rebuilding your habits, your boundaries, and your sense of self. The healing is emotional, practical, spiritual, and lasting.",
             },
             {
               step: "03",
               title: "Rise",
               subtitle: "Step into your becoming",
               description:
-                "You're not the same woman who walked in. You've done the work, built the habits, and found your people. Now you rise — not perfect, but whole. And you help others do the same.",
+                "You're not the same woman who walked in. You've done the work, built the habits, and found your people. Now you rise, and you rise whole. And you help others do the same.",
             },
           ].map((phase, index) => (
             <AnimateOnScroll key={phase.step} animation="fade-up" delay={index * 150}>
@@ -300,53 +304,8 @@ export default function OvercomeHERPage() {
                 <p className="text-blush-400 font-[family-name:var(--font-body)] italic">
                   {phase.subtitle}
                 </p>
-                <p className="mt-3 text-warm-500 font-[family-name:var(--font-body)] leading-relaxed">
+                <p className="mt-3 text-warm-700 font-[family-name:var(--font-body)] leading-relaxed">
                   {phase.description}
-                </p>
-              </div>
-            </AnimateOnScroll>
-          ))}
-        </div>
-      </Section>
-
-      {/* Testimonials */}
-      <Section variant="warm" size="lg">
-        <AnimateOnScroll animation="fade-up">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-semibold text-warm-900">
-              Women in the circle are{" "}
-              <span className="italic text-blush-400">saying</span>
-            </h2>
-          </div>
-        </AnimateOnScroll>
-        <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-          {[
-            {
-              quote:
-                "I joined OvercomeHER at my lowest point. I was burnt out, disconnected from my purpose, and honestly disconnected from myself. This community didn't fix me — it gave me permission to start fixing myself.",
-              name: "Alexis W.",
-            },
-            {
-              quote:
-                "The journaling prompts alone are worth the membership. But it's the women — the vulnerability, the prayer, the real conversations — that keep me coming back month after month.",
-              name: "Morgan D.",
-            },
-          ].map((t, index) => (
-            <AnimateOnScroll key={t.name} animation="fade-up" delay={index * 100}>
-              <div className="p-8 rounded-2xl bg-white border border-warm-100 h-full">
-                <div className="flex gap-1 mb-4">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className="h-4 w-4 text-gold-400 fill-gold-400"
-                    />
-                  ))}
-                </div>
-                <p className="text-warm-600 leading-relaxed font-[family-name:var(--font-body)] italic">
-                  &ldquo;{t.quote}&rdquo;
-                </p>
-                <p className="mt-4 font-semibold text-warm-800 font-[family-name:var(--font-body)]">
-                  {t.name}
                 </p>
               </div>
             </AnimateOnScroll>
@@ -364,13 +323,13 @@ export default function OvercomeHERPage() {
               <span className="italic text-blush-300">the circle</span>?
             </h2>
             <p className="mt-6 max-w-2xl mx-auto text-lg text-warm-300 leading-relaxed font-[family-name:var(--font-body)]">
-              Choose the tier that meets you where you are. Every membership
-              includes community, content, and connection.
+              There&apos;s one membership, and it opens every room for ${MEMBERSHIP.priceMonthly} a month.
+              Your first {MEMBERSHIP.trialDays} days are free.
             </p>
             <div className="mt-8">
               <Link href="/overcomeher/membership">
                 <Button variant="warm" size="lg">
-                  View Membership Tiers <ArrowRight className="h-5 w-5" />
+                  See the Membership <ArrowRight className="h-5 w-5" />
                 </Button>
               </Link>
             </div>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import {
   ArrowLeft,
   User,
@@ -11,7 +12,7 @@ import {
 import { Section } from "@/components/ui/section";
 import { Button } from "@/components/ui/button";
 import { getCurrentUser, getCurrentMembership } from "@/lib/auth";
-import { MEMBERSHIP_TIERS } from "@/lib/constants";
+import { MEMBERSHIP } from "@/lib/constants";
 
 // Member-specific content: never statically cache this page, or one
 // member's dashboard could be served to another.
@@ -23,20 +24,8 @@ export const metadata: Metadata = {
 
 export default async function ProfilePage() {
   const user = await getCurrentUser();
-  const membership = user ? await getCurrentMembership(user.id) : null;
-
-  const tier = membership
-    ? MEMBERSHIP_TIERS.find((t) => t.id === membership.tierId)
-    : null;
-
-  // The next tier up, if any — powers the upgrade button.
-  const currentIndex = tier
-    ? MEMBERSHIP_TIERS.findIndex((t) => t.id === tier.id)
-    : -1;
-  const nextTier =
-    currentIndex >= 0 && currentIndex < MEMBERSHIP_TIERS.length - 1
-      ? MEMBERSHIP_TIERS[currentIndex + 1]
-      : null;
+  if (!user) redirect("/login?redirect=/community/profile");
+  const membership = await getCurrentMembership(user.id);
 
   const renewsOn = membership?.currentPeriodEnd
     ? new Date(membership.currentPeriodEnd).toLocaleDateString("en-US", {
@@ -70,17 +59,11 @@ export default async function ProfilePage() {
               </div>
               <div className="flex-1 min-w-0">
                 <h2 className="text-2xl font-semibold text-warm-800 truncate">
-                  {user?.fullName || "Your Profile"}
+                  {user.fullName || "Your Profile"}
                 </h2>
-                {user?.email ? (
-                  <p className="text-warm-400 font-[family-name:var(--font-body)] flex items-center gap-2 truncate">
-                    <Mail className="h-4 w-4 flex-shrink-0" /> {user.email}
-                  </p>
-                ) : (
-                  <p className="text-warm-400 font-[family-name:var(--font-body)]">
-                    Sign in to see your account details.
-                  </p>
-                )}
+                <p className="text-warm-400 font-[family-name:var(--font-body)] flex items-center gap-2 truncate">
+                  <Mail className="h-4 w-4 flex-shrink-0" /> {user.email}
+                </p>
               </div>
             </div>
           </div>
@@ -91,48 +74,37 @@ export default async function ProfilePage() {
               <Shield className="h-5 w-5 text-plum-400" /> Membership
             </h3>
 
-            {membership && tier ? (
+            {membership ? (
               <>
                 <div className="mt-4 p-4 rounded-xl bg-warm-50 flex items-center justify-between gap-4">
                   <div className="min-w-0">
                     <p className="font-semibold text-warm-800 text-lg">
-                      {tier.name}
+                      {MEMBERSHIP.name}
                     </p>
                     <p className="text-sm text-warm-400 font-[family-name:var(--font-body)]">
-                      ${tier.priceMonthly}/month
-                      {renewsOn ? ` · Renews ${renewsOn}` : ""}
+                      ${MEMBERSHIP.priceMonthly} a month
+                      {renewsOn ? membership.status === "trialing" ? ` · Free until ${renewsOn}` : ` · Renews ${renewsOn}` : ""}
                     </p>
                   </div>
                   <span className="px-3 py-1 rounded-full bg-sage-100 text-sage-500 text-xs font-semibold uppercase tracking-wider font-[family-name:var(--font-body)] flex-shrink-0">
-                    Active
+                    {membership.status === "trialing" ? "Free trial" : "Active"}
                   </span>
                 </div>
-                <div className="mt-4 flex flex-wrap gap-3">
-                  {nextTier && (
-                    <Link href="/overcomeher/membership">
-                      <Button variant="outline" size="sm">
-                        <ArrowUpRight className="h-4 w-4" /> Upgrade to{" "}
-                        {nextTier.name}
-                      </Button>
-                    </Link>
-                  )}
-                  <Link href="/contact">
-                    <Button variant="ghost" size="sm">
-                      Manage Billing
-                    </Button>
-                  </Link>
-                </div>
+                <form action="/api/billing-portal" method="post" className="mt-4">
+                  <Button type="submit" variant="outline" size="sm">
+                    Manage billing or cancel <ArrowUpRight className="h-4 w-4" />
+                  </Button>
+                </form>
               </>
             ) : (
               <>
                 <p className="mt-4 text-warm-500 font-[family-name:var(--font-body)]">
-                  You don&apos;t have an active membership yet. Choose a tier to
-                  join the Circle.
+                  You don&apos;t have an active membership yet.
                 </p>
                 <div className="mt-4">
-                  <Link href="/overcomeher/membership">
+                  <Link href="/overcomeher/join">
                     <Button variant="primary" size="md">
-                      View Membership Options{" "}
+                      Join the Circle{" "}
                       <ArrowUpRight className="h-4 w-4" />
                     </Button>
                   </Link>
@@ -141,30 +113,22 @@ export default async function ProfilePage() {
             )}
           </div>
 
-          {/* Billing note — real invoices live in Stripe's customer portal */}
-          <div className="p-6 rounded-2xl bg-white border border-warm-100">
-            <p className="text-sm text-warm-500 font-[family-name:var(--font-body)]">
-              Receipts and payment method changes are handled securely through
-              Stripe. Reach out any time and we&apos;ll send you a direct link to
-              your billing portal.
+          {membership && (
+            <p className="px-2 text-sm text-warm-500 font-[family-name:var(--font-body)]">
+              Receipts, your card, and cancellation are all on your Stripe
+              billing page. Use the button above to open it.
             </p>
-          </div>
+          )}
 
           {/* Actions */}
-          <div className="flex justify-between items-center">
-            <Link
-              href="/login"
-              className="text-sm text-warm-400 hover:text-warm-600 font-[family-name:var(--font-body)] flex items-center gap-2"
+          <form action="/api/auth/signout" method="post">
+            <button
+              type="submit"
+              className="text-sm text-warm-500 hover:text-warm-700 font-[family-name:var(--font-body)] flex items-center gap-2"
             >
               <LogOut className="h-4 w-4" /> Sign Out
-            </Link>
-            <Link
-              href="/contact"
-              className="text-sm text-rose-400 hover:text-rose-500 font-[family-name:var(--font-body)]"
-            >
-              Cancel Membership
-            </Link>
-          </div>
+            </button>
+          </form>
         </div>
       </Section>
     </>

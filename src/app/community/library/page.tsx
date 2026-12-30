@@ -6,11 +6,9 @@ import {
   FileText,
   Headphones,
   Search,
-  Lock,
 } from "lucide-react";
 import { Section } from "@/components/ui/section";
-import { getCurrentUser, getCurrentMembership, tierAllows } from "@/lib/auth";
-import { MEMBERSHIP_TIERS } from "@/lib/constants";
+import { requireMember } from "@/lib/auth";
 
 // Member-specific content: never statically cache this page, or one
 // member's dashboard could be served to another.
@@ -25,63 +23,54 @@ const resources = [
   {
     title: "The Power of Vulnerability — Full Teaching",
     type: "video",
-    tier: "transformher",
     date: "March 2026",
     duration: "52 min",
   },
   {
     title: "The Recharge Method Workshop",
     type: "video",
-    tier: "transformher",
     date: "February 2026",
     duration: "45 min",
   },
   {
     title: "Healing Practices That Will Change Your Life",
     type: "video",
-    tier: "nurturher",
     date: "January 2026",
     duration: "38 min",
   },
   {
     title: "Monthly Journaling Prompts — March",
     type: "worksheet",
-    tier: "transformher",
     date: "March 2026",
     duration: "PDF",
   },
   {
     title: "Self-Trust Assessment Guide",
     type: "worksheet",
-    tier: "nurturher",
     date: "February 2026",
     duration: "PDF",
   },
   {
     title: "Guided Meditation: Releasing Guilt",
     type: "audio",
-    tier: "ascendher",
     date: "March 2026",
     duration: "18 min",
   },
   {
     title: "Overcoming Limiting Beliefs Workbook",
     type: "worksheet",
-    tier: "transformher",
     date: "January 2026",
     duration: "PDF",
   },
   {
     title: "OvercomeHER Conference 2025 — Full Replay",
     type: "video",
-    tier: "ascendher",
     date: "December 2025",
     duration: "3 hr 20 min",
   },
   {
     title: "Prayer & Affirmation Audio Set",
     type: "audio",
-    tier: "nurturher",
     date: "November 2025",
     duration: "25 min",
   },
@@ -93,14 +82,8 @@ const typeIcons: Record<string, React.ElementType> = {
   audio: Headphones,
 };
 
-function tierLabel(tierId: string): string {
-  return MEMBERSHIP_TIERS.find((t) => t.id === tierId)?.name ?? tierId;
-}
-
 export default async function LibraryPage() {
-  const user = await getCurrentUser();
-  const membership = user ? await getCurrentMembership(user.id) : null;
-  const activeTierId = membership?.tierId ?? "transformher";
+  await requireMember("/community/library");
 
   return (
     <>
@@ -146,15 +129,10 @@ export default async function LibraryPage() {
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {resources.map((resource) => {
             const Icon = typeIcons[resource.type] || FileText;
-            const accessible = tierAllows(activeTierId, resource.tier);
             return (
               <div
                 key={resource.title}
-                className={`p-6 rounded-2xl bg-white border border-warm-100 transition-all ${
-                  accessible
-                    ? "hover:shadow-md cursor-pointer"
-                    : "opacity-60"
-                }`}
+                className="p-6 rounded-2xl bg-white border border-warm-100 transition-all hover:shadow-md cursor-pointer"
               >
                 <div className="flex items-start justify-between mb-4">
                   <div
@@ -176,9 +154,6 @@ export default async function LibraryPage() {
                       }`}
                     />
                   </div>
-                  {!accessible && (
-                    <Lock className="h-4 w-4 text-warm-300" />
-                  )}
                 </div>
                 <h3 className="font-semibold text-warm-800 leading-snug">
                   {resource.title}
@@ -190,11 +165,6 @@ export default async function LibraryPage() {
                   <span>&middot;</span>
                   <span>{resource.date}</span>
                 </div>
-                {!accessible && (
-                  <p className="mt-3 text-xs text-plum-400 font-[family-name:var(--font-body)]">
-                    Upgrade to {tierLabel(resource.tier)} to access
-                  </p>
-                )}
               </div>
             );
           })}

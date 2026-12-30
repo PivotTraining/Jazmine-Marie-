@@ -4,7 +4,7 @@ import { ArrowLeft, Calendar, Clock, Users, Play, MapPin } from "lucide-react";
 import { Section } from "@/components/ui/section";
 import { Button } from "@/components/ui/button";
 import { getUpcomingEvents } from "@/lib/community-data";
-import { MEMBERSHIP_TIERS } from "@/lib/constants";
+import { requireMember } from "@/lib/auth";
 
 // Member-specific content: never statically cache this page, or one
 // member's dashboard could be served to another.
@@ -14,10 +14,6 @@ export const metadata: Metadata = {
   title: "Events — OvercomeHER Circle",
   description: "Upcoming and past events in the OvercomeHER Circle community.",
 };
-
-function tierLabel(tierId: string): string {
-  return MEMBERSHIP_TIERS.find((t) => t.id === tierId)?.name ?? tierId;
-}
 
 const pastEvents = [
   {
@@ -41,6 +37,7 @@ const pastEvents = [
 ];
 
 export default async function EventsPage() {
+  await requireMember("/community/events");
   const upcomingEvents = await getUpcomingEvents();
 
   return (
@@ -88,9 +85,6 @@ export default async function EventsPage() {
                   <div className="flex flex-wrap items-center gap-2 mb-2">
                     <span className="text-xs font-medium text-plum-400 bg-plum-50 px-3 py-1 rounded-full font-[family-name:var(--font-body)]">
                       {event.type}
-                    </span>
-                    <span className="text-xs text-warm-400 font-[family-name:var(--font-body)]">
-                      {tierLabel(event.tierRequired)}
                     </span>
                   </div>
                   <h3 className="text-xl font-semibold text-warm-800">{event.title}</h3>
