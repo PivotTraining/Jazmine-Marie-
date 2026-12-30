@@ -55,7 +55,7 @@ from (values
   (7, 'Good morning. These first few messages are samples.', interval '3 hours'),
   (8, 'You can reply to one message, heart it, or take your own down.', interval '2 hours 50 minutes'),
   (3, 'Admins show up with a badge like this one, so everybody knows who is hosting.', interval '2 hours 40 minutes'),
-  (7, 'Open this page in two windows, switch one of them to the admin, and watch messages arrive on their own.', interval '20 minutes')
+  (7, 'Open this page on your phone and your computer, come in as two different people, and watch messages arrive on their own.', interval '20 minutes')
 ) as v(who, body, ago)
 join public.community_rooms r on r.slug = 'her-lounge' order by v.ago desc;
 insert into public.community_hearts (user_id, message_id) values
@@ -99,6 +99,6 @@ insert into public.community_reports (reporter_id, target_kind, target_id, targe
 insert into public.community_threads (first_id, second_id, started_by, version, last_at, first_read_at) values
   ('00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000007', '00000000-0000-4000-8000-000000000007', 1, now() - interval '2 hours', now() - interval '1 day');
 insert into public.community_dms (thread_id, author_id, body, created_at) values
-  (1, '00000000-0000-4000-8000-000000000007', 'This is a sample private message. Only the two people in it can read it, not even an admin.', now() - interval '2 hours');
+  (1, '00000000-0000-4000-8000-000000000007', 'This is a sample private message. Admins can''t see it unless one of the two people reports it.', now() - interval '2 hours');
 insert into public.community_notices (user_id, actor_id, kind, post_id, created_at)
   select '00000000-0000-4000-8000-000000000001', author_id, 'announcement', id, created_at from public.community_posts where event_id is not null;

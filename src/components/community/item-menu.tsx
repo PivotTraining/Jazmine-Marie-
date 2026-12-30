@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useTransition } from "react";
-import { MoreHorizontal } from "lucide-react";
+import { MoreHorizontal, X } from "lucide-react";
 import { hideMember, pinPost, removeItem, reportItem } from "@/app/community/actions";
 import type { ActionResult, Person, TargetKind } from "@/lib/community/types";
 
@@ -23,6 +23,7 @@ export function ItemMenu({ kind, id, author, mine, isAdmin, pinned, onEdit, onCh
   kind: TargetKind; id: number; author: Person; mine: boolean; isAdmin: boolean; pinned?: boolean; onEdit?: () => void; onChanged?: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [up, setUp] = useState(false);
   const [step, setStep] = useState<Step>("menu");
   const [reason, setReason] = useState<string>("");
   const [note, setNote] = useState("");
@@ -41,7 +42,7 @@ export function ItemMenu({ kind, id, author, mine, isAdmin, pinned, onEdit, onCh
     return () => { document.removeEventListener("mousedown", away); document.removeEventListener("keydown", key); };
   }, [open]);
 
-  const toggle = () => { setOpen(!open); setStep("menu"); setMessage(""); setReason(""); setNote(""); };
+  const toggle = () => { setUp((box.current?.getBoundingClientRect().top ?? 0) > window.innerHeight * 0.65); setOpen(!open); setStep("menu"); setMessage(""); setReason(""); setNote(""); };
   const run = (work: () => Promise<ActionResult>, after: "close" | "done") => start(async () => {
     try {
       const result = await work();
@@ -57,8 +58,10 @@ export function ItemMenu({ kind, id, author, mine, isAdmin, pinned, onEdit, onCh
       <button type="button" onClick={toggle} aria-expanded={open} aria-label={`More for this ${word}`} className="flex h-9 w-9 items-center justify-center rounded-full text-berry-600 hover:bg-pink-50">
         <MoreHorizontal className="h-5 w-5" />
       </button>
+      {open && step !== "menu" && <div aria-hidden onClick={() => setOpen(false)} className="fixed inset-0 z-40 bg-berry-900/50" />}
       {open && (
-        <div className="absolute right-0 top-10 z-30 w-72 rounded-2xl bg-white p-2 text-[0.95rem] shadow-xl ring-1 ring-berry-100">
+        <div className={`rounded-2xl bg-white text-[0.95rem] shadow-xl ring-1 ring-berry-100 ${step === "menu" ? `absolute right-0 z-30 w-72 p-2 ${up ? "bottom-10" : "top-10"}` : "fixed left-1/2 top-1/2 z-50 max-h-[90dvh] w-[min(26rem,92vw)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto p-4"}`}>
+          {step !== "menu" && <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full hover:bg-pink-50"><X className="h-5 w-5" /></button>}
           {step === "menu" && (
             <>
               {mine && onEdit && <button type="button" className={item} onClick={() => { setOpen(false); onEdit(); }}>Edit</button>}
