@@ -63,7 +63,7 @@ export function CommunityShell({ me, shell, children }: { me: Me; shell: Shell; 
         <div className="mt-auto pt-6">
           <Link href="/community/admin" className={row(pathname.startsWith("/community/admin"))}>
             <Settings className="h-5 w-5 shrink-0" /><span className="flex-1">Run the community</span>
-            {shell.openReports > 0 && <span className="rounded-full bg-gold-300 px-2 py-0.5 text-xs font-bold text-berry-900" aria-label={`${shell.openReports} reports waiting`}>{shell.openReports}</span>}
+            {shell.openReports > 0 && <span className="rounded-full bg-gold-300 px-2 py-0.5 text-xs font-bold text-berry-900" aria-label={`${shell.openReports} ${shell.openReports === 1 ? "report" : "reports"} waiting`}>{shell.openReports}</span>}
           </Link>
         </div>
       )}
