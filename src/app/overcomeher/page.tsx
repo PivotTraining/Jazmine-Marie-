@@ -10,7 +10,6 @@ import {
   Sparkles,
   Calendar,
   Shield,
-  Star,
 } from "lucide-react";
 import { Section } from "@/components/ui/section";
 import { Button } from "@/components/ui/button";
@@ -299,51 +298,6 @@ export default function OvercomeHERPage() {
                 </p>
                 <p className="mt-3 text-warm-700 font-[family-name:var(--font-body)] leading-relaxed">
                   {phase.description}
-                </p>
-              </div>
-            </AnimateOnScroll>
-          ))}
-        </div>
-      </Section>
-
-      {/* Testimonials */}
-      <Section variant="warm" size="lg">
-        <AnimateOnScroll animation="fade-up">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-semibold text-warm-900">
-              Women in the circle are{" "}
-              <span className="italic text-blush-400">saying</span>
-            </h2>
-          </div>
-        </AnimateOnScroll>
-        <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-          {[
-            {
-              quote:
-                "I joined OvercomeHER at my lowest point. I was burnt out, disconnected from my purpose, and honestly disconnected from myself. This community didn't fix me — it gave me permission to start fixing myself.",
-              name: "Alexis W.",
-            },
-            {
-              quote:
-                "The journaling prompts alone are worth the membership. But it's the women — the vulnerability, the prayer, the real conversations — that keep me coming back month after month.",
-              name: "Morgan D.",
-            },
-          ].map((t, index) => (
-            <AnimateOnScroll key={t.name} animation="fade-up" delay={index * 100}>
-              <div className="p-8 rounded-2xl bg-white border border-warm-100 h-full">
-                <div className="flex gap-1 mb-4">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className="h-4 w-4 text-gold-400 fill-gold-400"
-                    />
-                  ))}
-                </div>
-                <p className="text-warm-800 leading-relaxed font-[family-name:var(--font-body)] italic">
-                  &ldquo;{t.quote}&rdquo;
-                </p>
-                <p className="mt-4 font-semibold text-warm-800 font-[family-name:var(--font-body)]">
-                  {t.name}
                 </p>
               </div>
             </AnimateOnScroll>
