@@ -1,0 +1,105 @@
+"use client";
+
+import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { MoreHorizontal } from "lucide-react";
+import { hideMember, pinPost, removeItem, reportItem } from "@/app/community/actions";
+import type { ActionResult, Person, TargetKind } from "@/lib/community/types";
+
+const REASONS = [
+  ["unkind", "It's unkind or attacking someone"],
+  ["private", "It shares someone's private story"],
+  ["unsafe", "I'm worried about her safety"],
+  ["spam", "It's selling something or spam"],
+  ["other", "Something else"],
+] as const;
+
+type Step = "menu" | "report" | "remove" | "hide" | "done";
+
+/**
+ * The three dots on a post, comment or message: edit and take down your own,
+ * report or hide someone else's. Admins can also pin and take down anything.
+ */
+export function ItemMenu({ kind, id, author, mine, isAdmin, pinned, onEdit, onChanged }: {
+  kind: TargetKind; id: number; author: Person; mine: boolean; isAdmin: boolean; pinned?: boolean; onEdit?: () => void; onChanged?: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [step, setStep] = useState<Step>("menu");
+  const [reason, setReason] = useState<string>("");
+  const [note, setNote] = useState("");
+  const [message, setMessage] = useState("");
+  const [pending, start] = useTransition();
+  const box = useRef<HTMLDivElement>(null);
+  const name = useId();
+  const word = kind === "message" ? "message" : kind;
+
+  useEffect(() => {
+    if (!open) return;
+    const away = (event: MouseEvent) => !box.current?.contains(event.target as Node) && setOpen(false);
+    const key = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", away);
+    document.addEventListener("keydown", key);
+    return () => { document.removeEventListener("mousedown", away); document.removeEventListener("keydown", key); };
+  }, [open]);
+
+  const toggle = () => { setOpen(!open); setStep("menu"); setMessage(""); setReason(""); setNote(""); };
+  const run = (work: () => Promise<ActionResult>, after: "close" | "done") => start(async () => {
+    try {
+      const result = await work();
+      if (!result.ok) return setMessage(result.message ?? "Something went wrong.");
+      if (after === "done") { setMessage(result.message ?? "Done."); setStep("done"); }
+      else { setOpen(false); onChanged?.(); }
+    } catch { setMessage("That didn't go through. Try again."); }
+  });
+
+  const item = "block w-full rounded-xl px-3 py-2.5 text-left font-semibold hover:bg-pink-50";
+  return (
+    <div ref={box} className="relative shrink-0">
+      <button type="button" onClick={toggle} aria-expanded={open} aria-label={`More for this ${word}`} className="flex h-9 w-9 items-center justify-center rounded-full text-berry-600 hover:bg-pink-50">
+        <MoreHorizontal className="h-5 w-5" />
+      </button>
+      {open && (
+        <div className="absolute right-0 top-10 z-30 w-72 rounded-2xl bg-white p-2 text-[0.95rem] shadow-xl ring-1 ring-berry-100">
+          {step === "menu" && (
+            <>
+              {mine && onEdit && <button type="button" className={item} onClick={() => { setOpen(false); onEdit(); }}>Edit</button>}
+              {isAdmin && kind === "post" && <button type="button" disabled={pending} className={item} onClick={() => run(() => pinPost(id, !pinned), "close")}>{pinned ? "Unpin" : "Pin to the top"}</button>}
+              {(mine || isAdmin) && <button type="button" className={item} onClick={() => setStep("remove")}>Take down</button>}
+              {!mine && <button type="button" className={item} onClick={() => setStep("report")}>Report</button>}
+              {!mine && !author.isAdmin && <button type="button" className={item} onClick={() => setStep("hide")}>Hide {author.name}</button>}
+            </>
+          )}
+          {step === "remove" && (
+            <div className="p-2">
+              <p className="font-semibold">Take down this {word}?</p>
+              {!mine && <p className="mt-1 text-sm text-berry-600">Members stop seeing it. You can put it back from Reports.</p>}
+              <button type="button" disabled={pending} onClick={() => run(() => removeItem(kind, id), "close")} className="btn btn-pink btn-small mt-3">{pending ? "Working…" : "Take it down"}</button>
+            </div>
+          )}
+          {step === "hide" && (
+            <div className="p-2">
+              <p className="font-semibold">Hide {author.name}?</p>
+              <p className="mt-1 text-sm text-berry-600">You won&apos;t see her posts or messages. She won&apos;t be told, and you can undo it on your profile.</p>
+              <button type="button" disabled={pending} onClick={() => run(() => hideMember(author.id, true), "close")} className="btn btn-pink btn-small mt-3">{pending ? "Working…" : "Hide her"}</button>
+            </div>
+          )}
+          {step === "report" && (
+            <div className="p-2">
+              <fieldset>
+                <legend className="mb-1 font-bold">What&apos;s wrong with it?</legend>
+                {REASONS.map(([value, label]) => (
+                  <label key={value} className="flex min-h-10 items-center gap-3 py-1">
+                    <input type="radio" name={name} value={value} checked={reason === value} onChange={() => setReason(value)} className="h-4 w-4 accent-pink-600" />{label}
+                  </label>
+                ))}
+              </fieldset>
+              {reason === "unsafe" && <p className="mt-2 rounded-xl bg-pink-50 p-3 text-sm">If someone is in danger right now, call 911. For a mental health crisis in the US, call or text 988 any time.</p>}
+              <textarea value={note} onChange={(event) => setNote(event.target.value)} maxLength={1000} rows={2} aria-label="Anything to add?" placeholder="Anything to add?" className="field mt-2" />
+              <button type="button" disabled={pending || !reason} onClick={() => run(() => reportItem(kind, id, reason, note), "done")} className="btn btn-pink btn-small mt-3">{pending ? "Sending…" : "Send report"}</button>
+            </div>
+          )}
+          <p role="status" className={`px-3 text-sm font-semibold ${message ? "py-2" : ""}`}>{message}</p>
+        </div>
+      )}
+    </div>
+  );
+}

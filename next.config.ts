@@ -1,6 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Only the members' test copy uses these. It loads the real database rules
+  // from supabase/ into a small Postgres in memory. See src/lib/community/is-test-copy.ts.
+  serverExternalPackages: ["@electric-sql/pglite"],
+  outputFileTracingIncludes: {
+    "/community/**": ["./supabase/**/*.sql", "./node_modules/@electric-sql/pglite/dist/**/*"],
+    "/api/community/**": ["./supabase/**/*.sql", "./node_modules/@electric-sql/pglite/dist/**/*"],
+    "/test-door": ["./supabase/**/*.sql", "./node_modules/@electric-sql/pglite/dist/**/*"],
+  },
   images: {
     remotePatterns: [
       {

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { isTestCopy } from "@/lib/community/is-test-copy";
 import { safeRedirectPath } from "@/lib/safe-redirect";
 
 const protectedPaths = ["/community"];
@@ -26,6 +27,8 @@ export async function proxy(request: NextRequest) {
 
   // Production member content fails closed when auth is unavailable.
   if (!supabaseUrl || !supabaseAnonKey) {
+    // The test copy has its own front door. It never runs on the live site.
+    if (isTestCopy()) return NextResponse.next();
     return isProtected ? toLogin() : NextResponse.next();
   }
 
