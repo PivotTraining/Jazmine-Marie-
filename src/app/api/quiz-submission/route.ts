@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isHealingStyle } from "@/lib/quiz-data";
 import { triggerQuizNurture } from "@/lib/resend";
 
 export async function POST(request: NextRequest) {
@@ -10,6 +11,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "First name, email, and result are required" }, { status: 400 });
     }
 
+    if (!isHealingStyle(result)) {
+      return NextResponse.json({ error: "Unknown quiz result" }, { status: 400 });
+    }
+
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
       return NextResponse.json({ error: "Invalid email address" }, { status: 400 });
@@ -18,7 +23,7 @@ export async function POST(request: NextRequest) {
     const source = request.headers.get("referer") || "direct";
     const normalizedEmail = String(email).trim().toLowerCase();
     const normalizedFirstName = String(firstName).trim();
-    const normalizedResult = String(result).trim();
+    const normalizedResult = result;
     const { getServerSupabase } = await import("@/lib/supabase");
     const supabase = getServerSupabase();
 

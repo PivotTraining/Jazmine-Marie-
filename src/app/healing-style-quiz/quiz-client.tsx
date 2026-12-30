@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Heart, Mail, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { QUIZ_QUESTIONS, HEALING_STYLE_RESULTS, calculateResult, type HealingStyle } from "@/lib/quiz-data";
+import { QUIZ_QUESTIONS, HEALING_STYLE_RESULTS, countAnswers, scoreQuiz, type HealingStyle } from "@/lib/quiz-data";
 
-type Stage = "intro" | "quiz" | "email" | "result";
+type Stage = "intro" | "quiz" | "tie" | "email";
 
 function shuffle<T>(items: T[]): T[] {
   const result = [...items];
@@ -17,66 +18,199 @@ function shuffle<T>(items: T[]): T[] {
   return result;
 }
 
+const shuffledQuestions = () => QUIZ_QUESTIONS.map((q) => ({ ...q, options: shuffle(q.options) }));
+
 export function HealingStyleQuiz() {
+  const router = useRouter();
   const [stage, setStage] = useState<Stage>("intro");
-  const [questions, setQuestions] = useState(() => QUIZ_QUESTIONS.map((q) => ({ ...q, options: shuffle(q.options) })));
+  const [questions, setQuestions] = useState(QUIZ_QUESTIONS);
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<HealingStyle[]>([]);
-  const [result, setResult] = useState<HealingStyle | null>(null);
+  const [chosen, setChosen] = useState<HealingStyle | undefined>();
   const [firstName, setFirstName] = useState("");
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [emailError, setEmailError] = useState(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  // Move to the top and read out the new screen each time it changes.
+  useEffect(() => {
+    if (stage === "intro") return;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    headingRef.current?.focus({ preventScroll: true });
+  }, [stage, index]);
 
   function start() {
-    setQuestions(QUIZ_QUESTIONS.map((q) => ({ ...q, options: shuffle(q.options) })));
-    setAnswers([]); setIndex(0); setResult(null); setError(""); setStage("quiz");
+    setQuestions(shuffledQuestions());
+    setAnswers([]);
+    setChosen(undefined);
+    setIndex(0);
+    setStage("quiz");
   }
 
   function answer(style: HealingStyle) {
-    const next = [...answers, style];
+    const next = [...answers.slice(0, index), style];
     setAnswers(next);
-    if (index === questions.length - 1) {
-      setResult(calculateResult(next));
-      setStage("email");
-    } else setIndex(index + 1);
+    setChosen(undefined);
+    if (index < questions.length - 1) setIndex(index + 1);
+    else setStage(scoreQuiz(next).kind === "tie" ? "tie" : "email");
   }
 
   function back() {
-    if (index > 0) { setIndex(index - 1); setAnswers(answers.slice(0, -1)); }
+    if (stage === "quiz" && index > 0) {
+      setIndex(index - 1);
+      return;
+    }
+    if (stage === "email" && chosen) setStage("tie");
+    else setStage("quiz");
   }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!result) return;
-    setLoading(true); setError("");
-    const scores: Record<string, number> = {};
-    answers.forEach((item) => { scores[item] = (scores[item] || 0) + 1; });
+    const outcome = scoreQuiz(answers, chosen);
+    if (outcome.kind !== "result" || loading) return;
+    setLoading(true);
+    setEmailError(false);
+
+    let saved = false;
     try {
-      const response = await fetch("/api/quiz-submission", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ firstName: firstName.trim(), email: email.trim(), result, answers, scores }) });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Could not save your results");
-      setStage("result");
-    } catch (err) { setError(err instanceof Error ? err.message : "Something went wrong. Please try again."); }
-    finally { setLoading(false); }
+      const response = await fetch("/api/quiz-submission", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          firstName: firstName.trim(),
+          email: email.trim(),
+          result: outcome.primary,
+          answers,
+          scores: countAnswers(answers),
+        }),
+      });
+      saved = response.ok;
+      if (response.status === 400) {
+        setEmailError(true);
+        setLoading(false);
+        return;
+      }
+    } catch {
+      // She answered every question, so she gets her result even if saving fails.
+    }
+
+    const query = new URLSearchParams();
+    if (outcome.second) query.set("also", outcome.second);
+    if (!saved) query.set("saved", "no");
+    const suffix = query.toString();
+    router.push(`/healing-style-quiz/${outcome.primary}${suffix ? `?${suffix}` : ""}`);
   }
 
-  if (stage === "intro") return (
-    <section className="bg-warm-50 min-h-[80vh]"><div className="mx-auto max-w-3xl px-6 py-20 md:py-28 text-center"><p className="text-sm uppercase tracking-[0.25em] text-plum-400 font-medium">A reflective self-discovery tool</p><h1 className="mt-4 text-5xl md:text-6xl font-semibold text-warm-900">What&apos;s Your <span className="italic text-blush-400">Healing Style</span>?</h1><p className="mt-6 text-xl text-warm-500 leading-relaxed">Explore how you tend to process difficult experiences, stress, and personal growth—and what kinds of support may fit you best.</p><div className="mt-10 mx-auto max-w-xl text-left p-6 rounded-2xl bg-white border border-warm-100"><ul className="space-y-3 text-warm-600"><li className="flex gap-2"><Check className="h-5 w-5 text-sage-400"/>25 multiple-choice questions</li><li className="flex gap-2"><Check className="h-5 w-5 text-sage-400"/>About 4–6 minutes</li><li className="flex gap-2"><Check className="h-5 w-5 text-sage-400"/>One primary style with practical next steps</li><li className="flex gap-2"><Mail className="h-5 w-5 text-sage-400"/>Email is required to unlock your saved result and join the OvercomeHER email list</li></ul></div><p className="mt-5 text-sm text-warm-400">This quiz is for reflection and personal development. It is not a clinical or diagnostic assessment.</p><div className="mt-8"><Button size="lg" onClick={start}>Start the Quiz <ArrowRight className="h-5 w-5"/></Button></div></div></section>
+  if (stage === "intro") {
+    return (
+      <section className="bg-warm-50">
+        <div className="mx-auto max-w-3xl px-6 py-16 md:py-24 text-center">
+          <p className="text-sm uppercase tracking-[0.2em] text-plum-400 font-medium">The Healing Style Quiz</p>
+          <h1 className="mt-4 text-5xl md:text-7xl font-semibold text-warm-900">How Do You <span className="italic text-blush-400">Heal?</span></h1>
+          <p className="mt-6 text-lg md:text-xl text-warm-800 leading-relaxed">
+            Two women can go through the same thing and need completely different things afterward. One needs to talk. One needs a quiet room. One needs to get outside. Answer 25 questions and I&apos;ll show you the healing path that sounds most like you, with things to try and kinds of support that fit it.
+          </p>
+          <ul className="mt-10 mx-auto max-w-xl space-y-4 rounded-2xl border border-warm-200 bg-white p-6 text-left text-warm-800">
+            <li className="flex gap-3"><Check className="mt-0.5 h-5 w-5 shrink-0 text-sage-500" aria-hidden />25 questions, about 5 minutes</li>
+            <li className="flex gap-3"><Check className="mt-0.5 h-5 w-5 shrink-0 text-sage-500" aria-hidden />No wrong answers. If two fit, pick the one you&apos;d reach for first.</li>
+            <li className="flex gap-3"><Check className="mt-0.5 h-5 w-5 shrink-0 text-sage-500" aria-hidden />Your main healing path, and often a second one you lean on</li>
+            <li className="flex gap-3"><Mail className="mt-0.5 h-5 w-5 shrink-0 text-sage-500" aria-hidden />We&apos;ll ask for your name and email before your result, and add you to the OvercomeHER email list. You can unsubscribe anytime.</li>
+          </ul>
+          <div className="mt-8"><Button size="lg" onClick={start}>Start the quiz <ArrowRight className="h-5 w-5" aria-hidden /></Button></div>
+          <p className="mt-8 mx-auto max-w-xl text-sm text-warm-700 leading-relaxed">
+            This quiz is for reflection. It doesn&apos;t diagnose or treat anything. If you&apos;re in crisis, please don&apos;t start here. Call or text <a href="tel:988" className="font-semibold text-pink-700 underline">988</a>, or call <a href="tel:911" className="font-semibold text-pink-700 underline">911</a>{" "}if you&apos;re in danger.
+          </p>
+        </div>
+      </section>
+    );
+  }
+
+  const backButton = (
+    <button type="button" onClick={back} disabled={stage === "quiz" && index === 0} className="-ml-2 flex items-center gap-1 px-2 py-2 text-sm text-warm-700 disabled:opacity-30">
+      <ArrowLeft className="h-4 w-4" aria-hidden />Back
+    </button>
   );
 
   if (stage === "quiz") {
     const q = questions[index];
-    return <div className="min-h-[80vh] bg-warm-50"><div className="mx-auto max-w-3xl px-6 py-8"><div className="flex items-center justify-between"><button onClick={back} disabled={index === 0} className="flex items-center gap-1 text-sm text-warm-400 disabled:opacity-30"><ArrowLeft className="h-4 w-4"/>Back</button><span className="text-sm text-warm-400">Question {index + 1} of {questions.length}</span></div><div className="mt-3 h-2 bg-warm-100 rounded-full overflow-hidden"><div className="h-full bg-blush-400 transition-all" style={{ width: `${((index + 1) / questions.length) * 100}%` }}/></div><h2 className="mt-16 text-2xl md:text-3xl font-semibold text-warm-900 text-center">{q.question}</h2><div className="mt-8 space-y-3">{q.options.map((option, optionIndex) => <button key={`${q.id}-${option.style}-${optionIndex}`} onClick={() => answer(option.style)} className="w-full text-left p-5 rounded-2xl border-2 border-warm-200 bg-white hover:border-blush-300 hover:bg-blush-50 transition"><span className="inline-flex w-8 h-8 mr-3 rounded-full bg-warm-100 items-center justify-center text-sm font-semibold">{String.fromCharCode(65 + optionIndex)}</span>{option.text}</button>)}</div></div></div>;
+    return (
+      <div className="min-h-[80vh] bg-warm-50">
+        <div className="mx-auto max-w-2xl px-6 py-6 md:py-10">
+          <div className="flex items-center justify-between">
+            {backButton}
+            <span className="text-sm text-warm-700">Question {index + 1} of {questions.length}</span>
+          </div>
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-warm-200" aria-hidden>
+            <div className="h-full bg-blush-400 transition-all" style={{ width: `${((index + 1) / questions.length) * 100}%` }} />
+          </div>
+          <h1 ref={headingRef} tabIndex={-1} className="mt-8 md:mt-14 text-center text-3xl md:text-4xl font-semibold text-warm-900 outline-none">{q.question}</h1>
+          <div className="mt-8 space-y-3">
+            {q.options.map((option) => (
+              <button
+                key={`${q.id}-${option.style}`}
+                type="button"
+                onClick={() => answer(option.style)}
+                aria-pressed={answers[index] === option.style}
+                className={`w-full rounded-2xl border-2 px-5 py-4 text-left text-warm-900 transition hover:border-blush-300 hover:bg-blush-50 ${answers[index] === option.style ? "border-blush-400 bg-blush-50" : "border-warm-200 bg-white"}`}
+              >
+                {option.text}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
   }
 
-  if (stage === "email") return (
-    <div className="min-h-[80vh] flex items-center justify-center bg-warm-50 px-6 py-20"><div className="w-full max-w-md text-center"><div className="w-16 h-16 rounded-2xl bg-blush-100 flex items-center justify-center mx-auto mb-6"><Heart className="h-8 w-8 text-blush-400"/></div><h1 className="text-3xl md:text-4xl font-semibold text-warm-900">Your result is ready</h1><p className="mt-4 text-warm-500">Enter your name and email to unlock your result. You&apos;ll also receive OvercomeHER reflections, resources, and invitations. You can unsubscribe anytime.</p><form onSubmit={submit} className="mt-8 space-y-4 text-left">{error && <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-600">{error}</div>}<label className="block text-sm font-medium text-warm-700">First name<div className="relative mt-1.5"><User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-5 w-5 text-warm-300"/><input required value={firstName} onChange={(e) => setFirstName(e.target.value)} className="w-full pl-11 pr-4 py-3 rounded-xl bg-white border border-warm-200"/></div></label><label className="block text-sm font-medium text-warm-700">Email address<div className="relative mt-1.5"><Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-5 w-5 text-warm-300"/><input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full pl-11 pr-4 py-3 rounded-xl bg-white border border-warm-200"/></div></label><Button type="submit" size="lg" className="w-full" disabled={loading}>{loading ? "Saving..." : "See My Result"}<ArrowRight className="h-5 w-5"/></Button></form><p className="mt-4 text-xs text-warm-400">Your responses are used to calculate and save your result. See our <Link href="/privacy" className="underline">Privacy Policy</Link>.</p></div></div>
-  );
+  if (stage === "tie") {
+    const outcome = scoreQuiz(answers);
+    const tied = outcome.kind === "tie" ? outcome.tied : [];
+    return (
+      <div className="min-h-[80vh] bg-warm-50">
+        <div className="mx-auto max-w-2xl px-6 py-6 md:py-10">
+          {backButton}
+          <h1 ref={headingRef} tabIndex={-1} className="mt-8 text-center text-3xl md:text-4xl font-semibold text-warm-900 outline-none">You sound like more than one of these. Which one feels most like you lately?</h1>
+          <div className="mt-8 space-y-3">
+            {tied.map((style) => (
+              <button
+                key={style}
+                type="button"
+                onClick={() => { setChosen(style); setStage("email"); }}
+                aria-pressed={chosen === style}
+                className={`w-full rounded-2xl border-2 px-5 py-4 text-left text-warm-900 transition hover:border-blush-300 hover:bg-blush-50 ${chosen === style ? "border-blush-400 bg-blush-50" : "border-warm-200 bg-white"}`}
+              >
+                {HEALING_STYLE_RESULTS[style].hook}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
-  if (!result) return null;
-  const details = HEALING_STYLE_RESULTS[result];
+  const inputClass = "w-full rounded-xl border border-warm-400 bg-white py-3 pl-11 pr-4 text-warm-900";
   return (
-    <section className="bg-warm-50"><div className="mx-auto max-w-4xl px-6 py-20"><div className="text-center"><p className="text-sm uppercase tracking-[0.25em] text-plum-400">Your Healing Style</p><h1 className="mt-4 text-4xl md:text-6xl font-semibold text-warm-900">{details.title}</h1><p className="mt-5 text-xl text-warm-500 italic">{details.identityHook}</p></div><div className="mt-12 grid md:grid-cols-2 gap-6"><div className="p-7 rounded-2xl bg-white border border-warm-100"><h2 className="text-2xl font-semibold text-warm-900">What this may mean for you</h2><div className="mt-4 space-y-3 text-warm-600">{details.whatThisMeans.map((item) => <p key={item}>{item}</p>)}</div></div><div className="p-7 rounded-2xl bg-white border border-warm-100"><h2 className="text-2xl font-semibold text-warm-900">What tends to help</h2><ul className="mt-4 space-y-3 text-warm-600">{details.whatActuallyHelps.map((item) => <li key={item} className="flex gap-2"><Check className="h-4 w-4 mt-1 text-sage-400"/>{item}</li>)}</ul></div><div className="p-7 rounded-2xl bg-white border border-warm-100"><h2 className="text-2xl font-semibold text-warm-900">Strengths</h2><ul className="mt-4 space-y-2 text-warm-600">{details.strengths.map((item) => <li key={item}>• {item}</li>)}</ul></div><div className="p-7 rounded-2xl bg-white border border-warm-100"><h2 className="text-2xl font-semibold text-warm-900">Growth edge</h2><div className="mt-4 space-y-3 text-warm-600">{details.growthEdge.map((item) => <p key={item}>{item}</p>)}</div></div></div><div className="mt-10 p-8 rounded-3xl bg-warm-800 text-white text-center"><h2 className="text-3xl font-semibold">{details.ctaHeading}</h2><p className="mt-4 max-w-2xl mx-auto text-warm-200">{details.ctaBody}</p><Link href="/overcomeher/membership" className="inline-block mt-7"><Button variant="warm" size="lg">{details.ctaButton} <ArrowRight className="h-5 w-5"/></Button></Link><p className="mt-4 text-sm text-warm-300">{details.ctaSupportingLine}</p></div><p className="mt-8 text-center text-xs text-warm-400">This result is a reflective personal-development tool, not a diagnosis or treatment recommendation.</p></div></section>
+    <div className="min-h-[80vh] bg-warm-50">
+      <div className="mx-auto max-w-md px-6 py-6 md:py-14">
+        {backButton}
+        <div className="mt-4 text-center">
+          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-blush-100"><Heart className="h-7 w-7 text-blush-400" aria-hidden /></div>
+          <h1 ref={headingRef} tabIndex={-1} className="text-4xl font-semibold text-warm-900 outline-none">Your result is ready</h1>
+          <p className="mt-4 text-warm-800">Tell me who you are and I&apos;ll show you your healing path. You&apos;ll also be added to the OvercomeHER email list for reflections, resources and invitations. You can unsubscribe anytime.</p>
+        </div>
+        <form onSubmit={submit} className="mt-8 space-y-4 text-left">
+          {emailError && <p role="alert" className="rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-warm-900">Please check your name and email address and try again.</p>}
+          <label className="block text-sm font-medium text-warm-800">First name
+            <div className="relative mt-1.5"><User className="absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-warm-600" aria-hidden /><input required autoComplete="given-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} className={inputClass} /></div>
+          </label>
+          <label className="block text-sm font-medium text-warm-800">Email address
+            <div className="relative mt-1.5"><Mail className="absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-warm-600" aria-hidden /><input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} /></div>
+          </label>
+          <Button type="submit" size="lg" className="w-full" disabled={loading}>{loading ? "One moment..." : "See my healing path"}<ArrowRight className="h-5 w-5" aria-hidden /></Button>
+        </form>
+        <p className="mt-4 text-center text-sm text-warm-700">We save your answers with your name and email. See our <Link href="/privacy" className="underline">Privacy Policy</Link>.</p>
+      </div>
+    </div>
   );
 }
