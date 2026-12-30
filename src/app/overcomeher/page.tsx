@@ -69,7 +69,7 @@ export default function OvercomeHERPage() {
               This isn&apos;t another{" "}
               <span className="italic text-blush-400">online group</span>
             </h2>
-            <div className="mt-8 space-y-6 text-lg text-warm-500 leading-relaxed font-[family-name:var(--font-body)] text-left">
+            <div className="mt-8 space-y-6 text-lg text-warm-700 leading-relaxed font-[family-name:var(--font-body)] text-left">
               <p>
                 There are a thousand communities online telling you to &ldquo;level up&rdquo;
                 and &ldquo;boss up.&rdquo; OvercomeHER isn&apos;t one of them.
@@ -119,7 +119,7 @@ export default function OvercomeHERPage() {
             <AnimateOnScroll key={item} animation="fade-up" delay={index * 80}>
               <div className="p-5 rounded-xl bg-white border border-warm-100 flex items-start gap-3 h-full">
                 <Heart className="h-5 w-5 text-blush-400 flex-shrink-0 mt-0.5" />
-                <span className="text-warm-600 font-[family-name:var(--font-body)]">
+                <span className="text-warm-800 font-[family-name:var(--font-body)]">
                   {item}
                 </span>
               </div>
@@ -173,7 +173,7 @@ export default function OvercomeHERPage() {
                 <h3 className="mt-4 text-xl font-semibold text-warm-800">
                   {item.title}
                 </h3>
-                <p className="mt-2 text-warm-500 font-[family-name:var(--font-body)]">
+                <p className="mt-2 text-warm-700 font-[family-name:var(--font-body)]">
                   {item.description}
                 </p>
               </div>
@@ -240,7 +240,7 @@ export default function OvercomeHERPage() {
                   </div>
                   <h3 className="font-semibold text-warm-800">{room.name}</h3>
                 </div>
-                <p className="text-sm text-warm-500 font-[family-name:var(--font-body)]">
+                <p className="text-sm text-warm-700 font-[family-name:var(--font-body)]">
                   {room.description}
                 </p>
               </div>
@@ -257,7 +257,7 @@ export default function OvercomeHERPage() {
               The transformation{" "}
               <span className="italic text-blush-400">journey</span>
             </h2>
-            <p className="mt-6 text-lg text-warm-500 font-[family-name:var(--font-body)]">
+            <p className="mt-6 text-lg text-warm-700 font-[family-name:var(--font-body)]">
               Every woman who enters OvercomeHER walks a path of becoming.
             </p>
           </div>
@@ -297,7 +297,7 @@ export default function OvercomeHERPage() {
                 <p className="text-blush-400 font-[family-name:var(--font-body)] italic">
                   {phase.subtitle}
                 </p>
-                <p className="mt-3 text-warm-500 font-[family-name:var(--font-body)] leading-relaxed">
+                <p className="mt-3 text-warm-700 font-[family-name:var(--font-body)] leading-relaxed">
                   {phase.description}
                 </p>
               </div>
@@ -339,7 +339,7 @@ export default function OvercomeHERPage() {
                     />
                   ))}
                 </div>
-                <p className="text-warm-600 leading-relaxed font-[family-name:var(--font-body)] italic">
+                <p className="text-warm-800 leading-relaxed font-[family-name:var(--font-body)] italic">
                   &ldquo;{t.quote}&rdquo;
                 </p>
                 <p className="mt-4 font-semibold text-warm-800 font-[family-name:var(--font-body)]">

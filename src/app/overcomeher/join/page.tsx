@@ -32,7 +32,7 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
         <h1 className="text-4xl md:text-5xl font-semibold text-warm-900">
           Take your seat in <span className="italic text-blush-400">the circle</span>
         </h1>
-        <p className="mt-4 text-lg text-warm-500">
+        <p className="mt-4 text-lg text-warm-700">
           {user
             ? `You're signed in as ${user.email}. Next is checkout, where Stripe collects your card. You won't be charged for the first ${MEMBERSHIP.trialDays} days.`
             : "First create your account or sign in, so we know whose seat it is. Then you'll go to checkout."}
@@ -62,7 +62,7 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
         />
       </div>
 
-      <div className="mt-8 text-center text-sm text-warm-500 space-y-2">
+      <div className="mt-8 text-center text-sm text-warm-700 space-y-2">
         {!user && (
           <p>
             Already have an account? <Link href={`/login?redirect=${encodeURIComponent("/overcomeher/join")}`} className="underline">Sign in</Link>
