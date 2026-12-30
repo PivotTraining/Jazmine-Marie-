@@ -15,9 +15,10 @@ export const metadata: Metadata = {
 };
 
 export default function CommunityLayout({ children }: { children: React.ReactNode }) {
+  const testing = isTestCopy();
   return (
-    <div className={`oc ${anton.variable} min-h-dvh bg-pink-50 text-berry-900`}>
-      {isTestCopy() && (
+    <div className={`oc ${anton.variable} min-h-dvh bg-[#fff8fc] text-berry-900 ${testing ? "[--oc-height:calc(100dvh-2.25rem)]" : "[--oc-height:100dvh]"}`}>
+      {testing && (
         <div className="relative z-50 flex h-9 items-center justify-center gap-3 bg-gold-300 px-4 text-sm font-medium text-berry-900">
           <span className="truncate">Test copy with sample people</span>
           <Link href="/test-door" className="shrink-0 font-bold underline underline-offset-2">Switch person</Link>

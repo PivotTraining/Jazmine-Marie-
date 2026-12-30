@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Person } from "@/lib/community/types";
 
 const COLORS = ["bg-pink-500 text-white", "bg-berry-700 text-white", "bg-gold-300 text-berry-900", "bg-lav-500 text-white", "bg-pink-200 text-berry-900", "bg-sage-500 text-white"];
@@ -19,7 +20,7 @@ export function Avatar({ person, size = "md" }: { person: Pick<Person, "id" | "n
 export function Name({ person }: { person: Person }) {
   return (
     <span className="inline-flex items-center gap-2 font-bold text-berry-900">
-      {person.name}
+      <Link href={`/community/people/${person.id}`} className="hover:text-pink-700 hover:underline">{person.name}</Link>
       {person.isAdmin && <span className="rounded-full bg-pink-100 px-2 py-0.5 text-xs font-bold text-pink-700">Host</span>}
     </span>
   );

@@ -8,6 +8,7 @@ const WORDS: Record<string, string> = {
   empty: "Write something first.",
   too_long: "That's too long. Shorten it a little and try again.",
   too_fast: "You're posting very fast. Give it a minute and try again.",
+  no_messages: "She isn't taking messages right now.",
   is_admin: "You can't do that to an admin.",
 };
 

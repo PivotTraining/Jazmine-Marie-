@@ -78,8 +78,28 @@ export async function hideMember(id: string, hide: boolean): Promise<ActionResul
   return run(() => call("community_hide_member", { p_user: String(id), p_hide: Boolean(hide) }));
 }
 
+export async function bookmark(postId: number, saved: boolean): Promise<ActionResult> {
+  return run(() => call("community_bookmark", { p_post: idOrNull(postId), p_saved: Boolean(saved) }));
+}
+
+export async function noticesRead(): Promise<void> {
+  await run(() => call("community_notices_read"));
+}
+
+export async function threadRead(threadId: number): Promise<void> {
+  await run(() => call("community_read_thread", { p_thread: idOrNull(threadId) }));
+}
+
+/** Opens the private conversation with someone, starting it if there isn't one. */
+export async function messageMember(id: string): Promise<ActionResult> {
+  let thread = 0;
+  const result = await run(async () => { thread = await call<number>("community_open_thread", { p_to: String(id) }); });
+  if (result.ok) redirect(`/community/messages/${thread}`);
+  return result;
+}
+
 export async function saveProfile(_: ActionResult | null, form: FormData): Promise<ActionResult> {
-  return run(() => call("community_update_me", { p_name: text(form, "name"), p_bio: text(form, "bio") }), "Saved.");
+  return run(() => call("community_update_me", { p_name: text(form, "name"), p_bio: text(form, "bio"), p_takes_messages: form.get("messages") === "on" }), "Saved.");
 }
 
 // Admins -------------------------------------------------------------------
@@ -177,8 +197,8 @@ export async function saveRoom(_: ActionResult | null, form: FormData): Promise<
   const order = Number(form.get("order"));
   return run(
     () => call("community_save_room", {
-      p_slug: text(form, "slug") || null, p_name: text(form, "name"), p_description: text(form, "description"),
-      p_kind: text(form, "kind") || "posts", p_order: Number.isInteger(order) ? order : 100, p_hidden: form.get("hidden") === "on",
+      p_slug: text(form, "slug") || null, p_name: text(form, "name"), p_emoji: text(form, "emoji"), p_group: text(form, "group"), p_description: text(form, "description"),
+      p_kind: text(form, "kind") || "posts", p_order: Number.isInteger(order) ? order : 100, p_admins_only: form.get("adminsOnly") === "on", p_hidden: form.get("hidden") === "on",
     }),
     "Room saved."
   );

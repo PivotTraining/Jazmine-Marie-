@@ -27,8 +27,8 @@ export default async function AdminHome() {
       { done: has(setup.themes, month), text: `Healing theme for ${monthLabel(month)}`, href: `/community/admin/month?month=${month}` },
       { done: has(setup.books, month), text: `Book for ${monthLabel(month)}`, href: `/community/admin/month?month=${month}` },
     ]),
-    { done: Boolean(current), text: current ? `The Word and the Work: ${current.title}, until ${dayLabel(current.endsOn, { month: "long", day: "numeric" })}` : "The Word and the Work has no topic running", href: "/community/admin/topics" },
-    { done: Boolean(comingUp), text: comingUp ? `Next topic is ready: ${comingUp.title}` : "Next topic for The Word and the Work", href: "/community/admin/topics" },
+    { done: Boolean(current), text: current ? `The Word + The Work: ${current.title}, until ${dayLabel(current.endsOn, { month: "long", day: "numeric" })}` : "The Word + The Work has no topic running", href: "/community/admin/topics" },
+    { done: Boolean(comingUp), text: comingUp ? `Next topic is ready: ${comingUp.title}` : "Next topic for The Word + The Work", href: "/community/admin/topics" },
     { done: calls.length > 0, text: calls.length ? `${calls.length} Zoom ${calls.length === 1 ? "call" : "calls"} on the calendar` : "No Zoom calls on the calendar", href: "/community/admin/calls" },
   ];
 

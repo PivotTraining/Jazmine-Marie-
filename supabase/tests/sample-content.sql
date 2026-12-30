@@ -34,12 +34,13 @@ insert into public.community_events (title, description, starts_at, ends_at, zoo
 insert into public.community_posts (room_id, author_id, title, body, pinned, event_id, created_at)
 select r.id, ('00000000-0000-4000-8000-00000000000' || v.who)::uuid, v.title, v.body, v.pinned, v.event_id, now() - v.ago
 from (values
+  ('start-here', 3, 'Sample: Start here', 'Put your welcome video, what this community is about, and how to get around here. Only admins can post in this room.', true, null, interval '14 days'),
   ('announcements', 3, 'Sample: TransformHER Saturday', 'When you add a call, it can drop here by itself with the join link and the calendar buttons.', false, 1::bigint, interval '5 hours'),
   ('announcements', 3, 'Sample: Welcome in', 'A pinned post stays at the top of the room. Only admins can post in Announcements. Members can comment.', true, null, interval '12 days'),
   ('healing-theme', 7, 'Sample post', 'This is where a member writes about the theme. Other members can heart it, comment, report it, or hide the person who wrote it.', false, null, interval '1 day'),
   ('healing-theme', 8, '', 'A post doesn''t need a title. This one is sample text too.', false, null, interval '2 days'),
   ('readher-room', 7, 'Sample: Chapter one', 'Talk about the reading here. This is sample text.', false, null, interval '3 days'),
-  ('the-word-and-the-work', 8, 'Sample reflection', 'After a member reads this week''s part, she can share what came up for her here. This is sample text.', false, null, interval '6 hours')
+  ('the-word-the-work', 8, 'Sample reflection', 'After a member reads this week''s part, she can share what came up for her here. This is sample text.', false, null, interval '6 hours')
 ) as v(slug, who, title, body, pinned, event_id, ago)
 join public.community_rooms r on r.slug = v.slug;
 
@@ -56,10 +57,10 @@ from (values
   (3, 'Admins show up with a badge like this one, so everybody knows who is hosting.', interval '2 hours 40 minutes'),
   (7, 'Open this page in two windows, switch one of them to the admin, and watch messages arrive on their own.', interval '20 minutes')
 ) as v(who, body, ago)
-join public.community_rooms r on r.slug = 'herlounge' order by v.ago desc;
+join public.community_rooms r on r.slug = 'her-lounge' order by v.ago desc;
 insert into public.community_hearts (user_id, message_id) values
   ('00000000-0000-4000-8000-000000000007', 2), ('00000000-0000-4000-8000-000000000003', 2);
-update public.community_rooms set chat_version = 6 where slug = 'herlounge';
+update public.community_rooms set chat_version = 6 where slug = 'her-lounge';
 
 insert into public.community_themes (month, title, intro, scripture, questions) values
   (date_trunc('month', private.today())::date, 'Sample theme: Saying how you really are',
@@ -94,3 +95,10 @@ insert into public.community_resources (title, description, kind, url) values
 insert into public.community_reports (reporter_id, target_kind, target_id, target_author, snapshot, reason, note, created_at)
   select '00000000-0000-4000-8000-000000000008', 'post', id, author_id, body, 'other', 'Sample report, so you can see what one looks like.', now() - interval '4 hours'
   from public.community_posts where title = 'Sample: Chapter one';
+
+insert into public.community_threads (first_id, second_id, started_by, version, last_at, first_read_at) values
+  ('00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000007', '00000000-0000-4000-8000-000000000007', 1, now() - interval '2 hours', now() - interval '1 day');
+insert into public.community_dms (thread_id, author_id, body, created_at) values
+  (1, '00000000-0000-4000-8000-000000000007', 'This is a sample private message. Only the two people in it can read it, not even an admin.', now() - interval '2 hours');
+insert into public.community_notices (user_id, actor_id, kind, post_id, created_at)
+  select '00000000-0000-4000-8000-000000000001', author_id, 'announcement', id, created_at from public.community_posts where event_id is not null;

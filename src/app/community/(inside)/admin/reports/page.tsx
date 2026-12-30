@@ -21,7 +21,7 @@ export default async function ReportsPage() {
         <article key={report.id} className={`card space-y-4 p-5 sm:p-6 ${report.reason === "unsafe" ? "shadow-[0_0_0_3px_var(--color-pink-500)]" : ""}`}>
           <p className="font-bold text-pink-700">{REASON[report.reason] ?? "Report"}</p>
           <blockquote className="whitespace-pre-wrap break-words rounded-2xl bg-pink-50 p-4">{report.text}</blockquote>
-          <p className="text-sm text-berry-700">{report.kind === "message" ? "Chat message" : report.kind === "comment" ? "Comment" : "Post"} by <b>{report.author?.name ?? "someone who left"}</b>. Reported by <b>{report.reporter?.name ?? "someone who left"}</b> <Ago iso={report.createdAt} />.{report.note && <> She wrote: {report.note}</>}</p>
+          <p className="text-sm text-berry-700">{report.kind === "dm" ? "Private message" : report.kind === "message" ? "Chat message" : report.kind === "comment" ? "Comment" : "Post"} by <b>{report.author?.name ?? "someone who left"}</b>. Reported by <b>{report.reporter?.name ?? "someone who left"}</b> <Ago iso={report.createdAt} />.{report.note && <> She wrote: {report.note}</>}</p>
           {report.reason === "unsafe" && <p className="text-sm font-semibold">Reach out to her yourself. If she may be in danger right now, call 911. In the US, anyone can call or text 988 for a mental health crisis.</p>}
           <ReportButtons reportId={report.id} kind={report.kind} targetId={report.targetId} />
           <p className="text-sm text-berry-700">To block the person, go to <Link href="/community/admin/members" className="font-bold text-pink-700 underline underline-offset-2">Members</Link>.</p>

@@ -31,6 +31,7 @@ create table public.community_members (
   role text not null default 'member' check (role in ('member', 'admin')),
   joined_at timestamptz not null default now(),
   guidelines_at timestamptz,
+  takes_messages boolean not null default true,
   blocked_at timestamptz,
   blocked_reason text not null default ''
 );
@@ -41,8 +42,10 @@ create table public.community_rooms (
   name text not null check (char_length(name) between 1 and 60),
   description text not null default '' check (char_length(description) <= 300),
   kind text not null default 'posts'
-    check (kind in ('posts', 'chat', 'announcements', 'theme', 'book', 'devotional')),
-  icon text not null default 'MessageCircle',
+    check (kind in ('posts', 'chat', 'announcements', 'theme', 'book', 'devotional', 'library')),
+  emoji text not null default '' check (char_length(emoji) <= 16),
+  group_name text not null default 'General Community' check (char_length(group_name) between 1 and 60),
+  admins_only boolean not null default false, -- only admins start posts here
   sort_order int not null default 100,
   hidden_at timestamptz,
   chat_version bigint not null default 0
@@ -145,7 +148,7 @@ create table public.community_books (
   link text not null default '' check (link = '' or link ~ '^https://[^\s]+$')
 );
 
--- The Word and the Work: one topic that runs for a few weeks, in parts.
+-- The Word + The Work: one topic that runs for a few weeks, in parts.
 create table public.community_topics (
   id bigint generated always as identity primary key,
   title text not null check (char_length(title) between 1 and 140),
@@ -200,10 +203,65 @@ create table public.community_hidden_members (
 );
 create index community_hidden_members_hidden_idx on public.community_hidden_members (hidden_id);
 
+create table public.community_bookmarks (
+  user_id uuid not null references public.community_members (user_id) on delete cascade,
+  post_id bigint not null references public.community_posts (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (user_id, post_id)
+);
+create index community_bookmarks_post_idx on public.community_bookmarks (post_id);
+
+-- What shows under the bell.
+create table public.community_notices (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references public.community_members (user_id) on delete cascade,
+  actor_id uuid references public.community_members (user_id) on delete cascade,
+  kind text not null check (kind in ('comment', 'heart', 'reply', 'announcement')),
+  post_id bigint references public.community_posts (id) on delete cascade,
+  message_id bigint references public.community_messages (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  read_at timestamptz
+);
+create index community_notices_user_idx on public.community_notices (user_id, id desc);
+create index community_notices_post_idx on public.community_notices (post_id);
+create index community_notices_message_idx on public.community_notices (message_id);
+create index community_notices_actor_idx on public.community_notices (actor_id);
+
+-- Private messages between two members. Only the two of them can read these.
+-- An admin sees one only when a member reports it, and then only that message.
+create table public.community_threads (
+  id bigint generated always as identity primary key,
+  first_id uuid not null references public.community_members (user_id) on delete cascade,
+  second_id uuid not null references public.community_members (user_id) on delete cascade,
+  first_read_at timestamptz not null default now(),
+  second_read_at timestamptz not null default now(),
+  started_by uuid not null,
+  last_at timestamptz not null default now(),
+  version bigint not null default 0,
+  created_at timestamptz not null default now(),
+  unique (first_id, second_id),
+  check (first_id < second_id)
+);
+create index community_threads_second_idx on public.community_threads (second_id);
+
+create table public.community_dms (
+  id bigint generated always as identity primary key,
+  thread_id bigint not null references public.community_threads (id) on delete cascade,
+  author_id uuid not null references public.community_members (user_id) on delete cascade,
+  reply_to bigint references public.community_dms (id) on delete set null,
+  body text not null check (char_length(body) between 1 and 2000),
+  created_at timestamptz not null default now(),
+  removed_at timestamptz,
+  removed_by uuid
+);
+create index community_dms_thread_idx on public.community_dms (thread_id, id desc);
+create index community_dms_author_idx on public.community_dms (author_id, created_at desc);
+create index community_dms_reply_idx on public.community_dms (reply_to);
+
 create table public.community_reports (
   id bigint generated always as identity primary key,
   reporter_id uuid references public.community_members (user_id) on delete set null,
-  target_kind text not null check (target_kind in ('post', 'comment', 'message')),
+  target_kind text not null check (target_kind in ('post', 'comment', 'message', 'dm')),
   target_id bigint not null,
   target_author uuid references public.community_members (user_id) on delete set null,
   snapshot text not null default '',
@@ -301,9 +359,40 @@ returns boolean language sql stable security definer set search_path = '' as $$
                  where h.user_id = auth.uid() and h.hidden_id = p_author);
 $$;
 
+-- She can message someone who is in the community, takes messages, and hasn't
+-- hidden her. She can always write to an admin, and an admin can always write to her.
+create or replace function private.can_message(p_to uuid)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select private.can_enter() and p_to <> auth.uid() and exists (
+    select 1 from public.community_members c
+    where c.user_id = p_to and c.blocked_at is null
+      and (c.role = 'admin' or private.has_paid(c.user_id))
+      and (c.role = 'admin' or private.is_admin() or (c.takes_messages and not exists (
+        select 1 from public.community_hidden_members h where h.user_id = p_to and h.hidden_id = auth.uid()))));
+$$;
+
+-- Puts something under her bell, unless it's about herself or someone she hid.
+create or replace function private.notify(p_user uuid, p_kind text, p_post bigint, p_message bigint)
+returns void language sql security definer set search_path = '' as $$
+  insert into public.community_notices (user_id, actor_id, kind, post_id, message_id)
+  select p_user, auth.uid(), p_kind, p_post, p_message
+  where p_user is not null and p_user <> auth.uid()
+    and not exists (select 1 from public.community_hidden_members h where h.user_id = p_user and h.hidden_id = auth.uid())
+    and not (p_kind = 'heart' and exists (select 1 from public.community_notices n
+      where n.user_id = p_user and n.actor_id = auth.uid() and n.kind = 'heart' and n.post_id is not distinct from p_post));
+$$;
+
+-- News goes under everybody's bell.
+create or replace function private.announce(p_post bigint)
+returns void language sql security definer set search_path = '' as $$
+  insert into public.community_notices (user_id, actor_id, kind, post_id)
+  select c.user_id, auth.uid(), 'announcement', p_post from public.community_members c
+  where c.user_id <> auth.uid() and c.blocked_at is null;
+$$;
+
 revoke all on all functions in schema private from public;
 grant execute on function private.can_enter(), private.is_admin(), private.today(),
-  private.hidden_from_me(uuid) to authenticated;
+  private.hidden_from_me(uuid), private.can_message(uuid) to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Row level security (reading)
@@ -317,7 +406,8 @@ begin
     'community_event_rsvps', 'community_posts', 'community_comments', 'community_messages',
     'community_hearts', 'community_themes', 'community_books', 'community_topics',
     'community_topic_parts', 'community_resources', 'community_reads',
-    'community_hidden_members', 'community_reports', 'community_mod_log']
+    'community_hidden_members', 'community_bookmarks', 'community_notices', 'community_threads',
+    'community_dms', 'community_reports', 'community_mod_log']
   loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from public, anon, authenticated', t);
@@ -329,7 +419,8 @@ grant select on public.community_rooms, public.community_events, public.communit
   public.community_posts, public.community_comments, public.community_messages,
   public.community_hearts, public.community_themes, public.community_books,
   public.community_topics, public.community_topic_parts, public.community_resources,
-  public.community_reads, public.community_hidden_members, public.community_reports,
+  public.community_reads, public.community_hidden_members, public.community_bookmarks,
+  public.community_notices, public.community_threads, public.community_dms, public.community_reports,
   public.community_mod_log, public.community_admin_emails to authenticated;
 -- Whether someone is blocked, and why, is never readable by other members.
 grant select (user_id, display_name, bio, role, joined_at) on public.community_members to authenticated;
@@ -368,6 +459,15 @@ create policy "Own read marks" on public.community_reads for select to authentic
   using (user_id = (select auth.uid()));
 create policy "Own hidden list" on public.community_hidden_members for select to authenticated
   using (user_id = (select auth.uid()));
+create policy "Own bookmarks" on public.community_bookmarks for select to authenticated
+  using (user_id = (select auth.uid()) and (select private.can_enter()));
+create policy "Own notices" on public.community_notices for select to authenticated
+  using (user_id = (select auth.uid()) and (select private.can_enter()));
+create policy "Own conversations" on public.community_threads for select to authenticated
+  using ((select private.can_enter()) and (select auth.uid()) in (first_id, second_id));
+create policy "Own private messages" on public.community_dms for select to authenticated
+  using ((select private.can_enter()) and removed_at is null
+    and exists (select 1 from public.community_threads t where t.id = thread_id));
 create policy "Admins see reports" on public.community_reports for select to authenticated
   using ((select private.is_admin()));
 create policy "Admins see log" on public.community_mod_log for select to authenticated
@@ -420,7 +520,7 @@ begin
   return jsonb_build_object(
     'state', case when m.guidelines_at is null then 'guidelines' else 'ok' end,
     'me', jsonb_build_object('id', m.user_id, 'name', m.display_name, 'bio', m.bio,
-      'isAdmin', m.role = 'admin', 'joinedAt', m.joined_at));
+      'isAdmin', m.role = 'admin', 'joinedAt', m.joined_at, 'takesMessages', m.takes_messages));
 end;
 $$;
 
@@ -432,12 +532,13 @@ begin
 end;
 $$;
 
-create or replace function public.community_update_me(p_name text, p_bio text)
+create or replace function public.community_update_me(p_name text, p_bio text, p_takes_messages boolean)
 returns void language plpgsql security definer set search_path = '' as $$
 declare v_me uuid := private.need_member();
 begin
   if char_length(trim(coalesce(p_name, ''))) = 0 then raise exception 'empty'; end if;
-  update public.community_members set display_name = left(trim(p_name), 60), bio = left(trim(coalesce(p_bio, '')), 500)
+  update public.community_members set display_name = left(trim(p_name), 60), bio = left(trim(coalesce(p_bio, '')), 500),
+    takes_messages = coalesce(p_takes_messages, true)
   where user_id = v_me;
 end;
 $$;
@@ -467,10 +568,11 @@ returns jsonb language sql stable set search_path = '' as $$
   select jsonb_build_object('id', p.id, 'title', p.title, 'body', p.body, 'pinned', p.pinned,
     'createdAt', p.created_at, 'edited', p.edited_at is not null, 'removed', p.removed_at is not null,
     'mine', p.author_id = auth.uid(), 'author', private.author_json(p.author_id),
-    'room', (select jsonb_build_object('slug', r.slug, 'name', r.name, 'kind', r.kind)
+    'room', (select jsonb_build_object('slug', r.slug, 'name', r.name, 'kind', r.kind, 'emoji', r.emoji)
              from public.community_rooms r where r.id = p.room_id),
     'hearts', (select count(*) from public.community_hearts h where h.post_id = p.id),
     'hearted', exists (select 1 from public.community_hearts h where h.post_id = p.id and h.user_id = auth.uid()),
+    'saved', exists (select 1 from public.community_bookmarks b where b.post_id = p.id and b.user_id = auth.uid()),
     'comments', (select count(*) from public.community_comments c where c.post_id = p.id and c.removed_at is null),
     'event', (select private.event_json(e) from public.community_events e where e.id = p.event_id));
 $$;
@@ -495,7 +597,7 @@ returns jsonb language sql stable security invoker set search_path = '' as $$
   select jsonb_build_object(
     'rooms', coalesce((
       select jsonb_agg(jsonb_build_object('slug', r.slug, 'name', r.name, 'description', r.description,
-        'kind', r.kind, 'icon', r.icon, 'unread', u.n) order by r.sort_order, r.id)
+        'kind', r.kind, 'emoji', r.emoji, 'group', r.group_name, 'adminsOnly', r.admins_only, 'unread', u.n) order by r.sort_order, r.id)
       from public.community_rooms r
       cross join lateral (
         select coalesce((select d.read_at from public.community_reads d where d.room_id = r.id and d.user_id = auth.uid()),
@@ -509,6 +611,12 @@ returns jsonb language sql stable security invoker set search_path = '' as $$
              and p.created_at > s.since and p.author_id <> auth.uid() and p.removed_at is null limit 99) x)
         end)::int as n) u
       where r.hidden_at is null), '[]'::jsonb),
+    'notices', (select count(*) from (select 1 from public.community_notices n
+      where n.user_id = auth.uid() and n.read_at is null limit 99) x),
+    'messages', (select count(*) from public.community_threads t where exists (
+      select 1 from public.community_dms d where d.thread_id = t.id and d.author_id <> auth.uid()
+        and d.created_at > case when t.first_id = auth.uid() then t.first_read_at else t.second_read_at end)
+      and not private.hidden_from_me(case when t.first_id = auth.uid() then t.second_id else t.first_id end)),
     'openReports', case when private.is_admin() then
       (select count(*) from public.community_reports where resolved_at is null) else 0 end);
 $$;
@@ -530,6 +638,114 @@ returns jsonb language sql stable security invoker set search_path = '' as $$
     'posts', coalesce((select jsonb_agg(private.post_json(x.row) order by x.created_at desc)
       from (select * from page order by created_at desc limit 20) x), '[]'::jsonb),
     'more', (select count(*) > 20 from page));
+$$;
+
+-- The Feed: every room's posts together. Popular looks at the last 30 days.
+create or replace function public.community_home_feed(p_popular boolean default false, p_before timestamptz default null)
+returns jsonb language sql stable security invoker set search_path = '' as $$
+  with visible as (
+    select p as row, p.created_at,
+      case when p_popular then (select count(*) from public.community_hearts h where h.post_id = p.id)
+        + 2 * (select count(*) from public.community_comments c where c.post_id = p.id and c.removed_at is null) else 0 end as score
+    from public.community_posts p
+    join public.community_rooms r on r.id = p.room_id
+    where p.removed_at is null and r.hidden_at is null and not private.hidden_from_me(p.author_id)
+      and (p_before is null or p.created_at < p_before)
+      and (not p_popular or p.created_at > now() - interval '30 days')
+  ),
+  page as (select * from visible order by score desc, created_at desc limit 21)
+  select jsonb_build_object('pinned', '[]'::jsonb,
+    'posts', coalesce((select jsonb_agg(private.post_json(x.row) order by x.score desc, x.created_at desc)
+      from (select * from page order by score desc, created_at desc limit 20) x), '[]'::jsonb),
+    'more', not p_popular and (select count(*) > 20 from page));
+$$;
+
+create or replace function public.community_saved()
+returns jsonb language sql stable security invoker set search_path = '' as $$
+  select coalesce(jsonb_agg(private.post_json(p) order by b.created_at desc), '[]'::jsonb)
+  from public.community_bookmarks b join public.community_posts p on p.id = b.post_id
+  where b.user_id = auth.uid() and p.removed_at is null and not private.hidden_from_me(p.author_id);
+$$;
+
+create or replace function public.community_notice_list()
+returns jsonb language sql stable security invoker set search_path = '' as $$
+  select coalesce(jsonb_agg(jsonb_build_object('id', n.id, 'kind', n.kind, 'createdAt', n.created_at, 'unread', n.read_at is null,
+    'actor', private.author_json(n.actor_id), 'postId', n.post_id,
+    'text', coalesce((select left(coalesce(nullif(p.title, ''), p.body), 120) from public.community_posts p where p.id = n.post_id),
+                     (select left(m.body, 120) from public.community_messages m where m.id = n.message_id), ''),
+    'room', (select r.slug from public.community_messages m join public.community_rooms r on r.id = m.room_id where m.id = n.message_id))
+    order by n.id desc), '[]'::jsonb)
+  from (select * from public.community_notices x where x.user_id = auth.uid()
+          and (x.post_id is null or exists (select 1 from public.community_posts p where p.id = x.post_id and p.removed_at is null))
+          and (x.message_id is null or exists (select 1 from public.community_messages m where m.id = x.message_id and m.removed_at is null))
+        order by x.id desc limit 50) n;
+$$;
+
+create or replace function public.community_person(p_user uuid)
+returns jsonb language sql stable security invoker set search_path = '' as $$
+  select jsonb_build_object('id', c.user_id, 'name', c.display_name, 'isAdmin', c.role = 'admin', 'bio', c.bio, 'joinedAt', c.joined_at,
+    'me', c.user_id = auth.uid(), 'hidden', private.hidden_from_me(c.user_id), 'canMessage', private.can_message(c.user_id),
+    'posts', coalesce((select jsonb_agg(private.post_json(p) order by p.created_at desc)
+      from (select * from public.community_posts q where q.author_id = c.user_id and q.removed_at is null order by q.created_at desc limit 10) p), '[]'::jsonb))
+  from public.community_members c where c.user_id = p_user;
+$$;
+
+create or replace function public.community_search(p_query text)
+returns jsonb language sql stable security invoker set search_path = '' as $$
+  with q as (select '%' || replace(replace(replace(left(trim(p_query), 100), '\', '\\'), '%', '\%'), '_', '\_') || '%' as term,
+                    char_length(trim(p_query)) >= 2 as ok)
+  select jsonb_build_object(
+    'posts', coalesce((select jsonb_agg(private.post_json(p) order by p.created_at desc) from (
+      select x.* from public.community_posts x, q where q.ok and x.removed_at is null and not private.hidden_from_me(x.author_id)
+        and (x.title ilike q.term or x.body ilike q.term) order by x.created_at desc limit 20) p), '[]'::jsonb),
+    'people', coalesce((select jsonb_agg(private.author_json(c.user_id) order by c.display_name) from (
+      select x.user_id, x.display_name from public.community_members x, q where q.ok and x.display_name ilike q.term order by x.display_name limit 10) c), '[]'::jsonb),
+    'events', coalesce((select jsonb_agg(private.event_json(e) order by e.starts_at desc) from (
+      select x.* from public.community_events x, q where q.ok and (x.title ilike q.term or x.description ilike q.term) order by x.starts_at desc limit 10) e), '[]'::jsonb),
+    'resources', coalesce((select jsonb_agg(jsonb_build_object('id', r.id, 'title', r.title, 'url', r.url) order by r.title) from (
+      select x.* from public.community_resources x, q where q.ok and (x.title ilike q.term or x.description ilike q.term) limit 10) r), '[]'::jsonb),
+    'topics', coalesce((select jsonb_agg(jsonb_build_object('id', t.id, 'title', t.title) order by t.starts_on desc) from (
+      select x.* from public.community_topics x, q where q.ok and x.published and (x.title ilike q.term or x.summary ilike q.term
+        or exists (select 1 from public.community_topic_parts y where y.topic_id = x.id and (y.title ilike q.term or y.the_word ilike q.term or y.the_work ilike q.term)))
+      limit 10) t), '[]'::jsonb));
+$$;
+
+-- Private messages ----------------------------------------------------------
+
+create or replace function private.dm_json(m public.community_dms)
+returns jsonb language sql stable set search_path = '' as $$
+  select jsonb_build_object('id', m.id, 'body', m.body, 'createdAt', m.created_at, 'mine', m.author_id = auth.uid(),
+    'author', private.author_json(m.author_id), 'hearts', 0, 'hearted', false,
+    'replyTo', (select jsonb_build_object('id', q.id, 'name', private.author_json(q.author_id) ->> 'name', 'body', left(q.body, 140))
+                from public.community_dms q where q.id = m.reply_to and q.removed_at is null));
+$$;
+grant execute on function private.dm_json(public.community_dms) to authenticated;
+
+create or replace function public.community_inbox()
+returns jsonb language sql stable security invoker set search_path = '' as $$
+  select coalesce(jsonb_agg(jsonb_build_object('id', t.id, 'person', private.author_json(o.other), 'lastAt', t.last_at,
+    'last', (select left(d.body, 120) from public.community_dms d where d.thread_id = t.id and d.removed_at is null order by d.id desc limit 1),
+    'unread', exists (select 1 from public.community_dms d where d.thread_id = t.id and d.author_id <> auth.uid()
+      and d.created_at > case when t.first_id = auth.uid() then t.first_read_at else t.second_read_at end)) order by t.last_at desc), '[]'::jsonb)
+  from public.community_threads t
+  cross join lateral (select case when t.first_id = auth.uid() then t.second_id else t.first_id end as other) o
+  where auth.uid() in (t.first_id, t.second_id) and not private.hidden_from_me(o.other);
+$$;
+
+create or replace function public.community_dm(p_thread bigint, p_version bigint default null, p_before bigint default null)
+returns jsonb language plpgsql stable security invoker set search_path = '' as $$
+declare t public.community_threads; v_other uuid; v_list jsonb;
+begin
+  select * into t from public.community_threads where id = p_thread;
+  if not found then raise exception 'no_access'; end if;
+  if p_before is null and p_version is not null and p_version = t.version then return jsonb_build_object('version', t.version); end if;
+  v_other := case when t.first_id = auth.uid() then t.second_id else t.first_id end;
+  select coalesce(jsonb_agg(private.dm_json(x) order by x.id), '[]'::jsonb) into v_list
+  from (select * from public.community_dms d where d.thread_id = t.id and d.removed_at is null and (p_before is null or d.id < p_before)
+        order by d.id desc limit 50) x;
+  return jsonb_build_object('version', t.version, 'messages', v_list, 'more', jsonb_array_length(v_list) = 50,
+    'person', private.author_json(v_other), 'canMessage', private.can_message(v_other));
+end;
 $$;
 
 create or replace function public.community_post(p_id bigint)
@@ -651,15 +867,16 @@ create or replace function public.community_add_post(p_slug text, p_title text, 
 returns bigint language plpgsql security definer set search_path = '' as $$
 declare v_me uuid := private.need_member(); r public.community_rooms; v_id bigint;
 begin
-  select * into r from public.community_rooms where slug = p_slug and hidden_at is null and kind <> 'chat';
+  select * into r from public.community_rooms where slug = p_slug and hidden_at is null and kind not in ('chat', 'library');
   if not found then raise exception 'not_found'; end if;
-  if r.kind = 'announcements' and not private.is_admin() then raise exception 'admin_only'; end if;
+  if r.admins_only and not private.is_admin() then raise exception 'admin_only'; end if;
   if char_length(trim(coalesce(p_body, ''))) = 0 then raise exception 'empty'; end if;
   if char_length(p_body) > 10000 or char_length(coalesce(p_title, '')) > 140 then raise exception 'too_long'; end if;
   if not private.is_admin() and (select count(*) from public.community_posts
      where author_id = v_me and created_at > now() - interval '1 hour') >= 10 then raise exception 'too_fast'; end if;
   insert into public.community_posts (room_id, author_id, title, body)
   values (r.id, v_me, trim(coalesce(p_title, '')), trim(p_body)) returning id into v_id;
+  if r.kind = 'announcements' then perform private.announce(v_id); end if;
   return v_id;
 end;
 $$;
@@ -687,6 +904,7 @@ begin
   if (select count(*) from public.community_comments
       where author_id = v_me and created_at > now() - interval '1 minute') >= 10 then raise exception 'too_fast'; end if;
   insert into public.community_comments (post_id, author_id, body) values (p_post, v_me, trim(p_body)) returning id into v_id;
+  perform private.notify((select author_id from public.community_posts where id = p_post), 'comment', p_post, null);
   return v_id;
 end;
 $$;
@@ -706,6 +924,9 @@ begin
   insert into public.community_messages (room_id, author_id, reply_to, body)
   values (r.id, v_me, p_reply_to, trim(p_body)) returning id into v_id;
   perform private.bump_chat(r.id);
+  if p_reply_to is not null then
+    perform private.notify((select author_id from public.community_messages where id = p_reply_to), 'reply', null, v_id);
+  end if;
   return v_id;
 end;
 $$;
@@ -719,6 +940,7 @@ begin
     delete from public.community_hearts where post_id = p_id and user_id = v_me;
     if found then return false; end if;
     insert into public.community_hearts (user_id, post_id) values (v_me, p_id) on conflict do nothing;
+    perform private.notify((select author_id from public.community_posts where id = p_id), 'heart', p_id, null);
   elsif p_kind = 'message' then
     select room_id into v_room from public.community_messages where id = p_id and removed_at is null;
     if v_room is null then raise exception 'not_found'; end if;
@@ -770,6 +992,68 @@ begin
 end;
 $$;
 
+create or replace function public.community_bookmark(p_post bigint, p_saved boolean)
+returns void language plpgsql security definer set search_path = '' as $$
+declare v_me uuid := private.need_member();
+begin
+  if p_saved then
+    if not exists (select 1 from public.community_posts where id = p_post and removed_at is null) then raise exception 'not_found'; end if;
+    insert into public.community_bookmarks (user_id, post_id) values (v_me, p_post) on conflict do nothing;
+  else delete from public.community_bookmarks where user_id = v_me and post_id = p_post;
+  end if;
+end;
+$$;
+
+create or replace function public.community_notices_read()
+returns void language sql security definer set search_path = '' as $$
+  update public.community_notices set read_at = now() where user_id = auth.uid() and read_at is null;
+$$;
+
+-- Finds or starts the conversation with someone.
+create or replace function public.community_open_thread(p_to uuid)
+returns bigint language plpgsql security definer set search_path = '' as $$
+declare v_me uuid := private.need_member(); v_id bigint; v_first uuid := least(v_me, p_to); v_second uuid := greatest(v_me, p_to);
+begin
+  select id into v_id from public.community_threads where first_id = v_first and second_id = v_second;
+  if v_id is not null then return v_id; end if;
+  if not private.can_message(p_to) then raise exception 'no_messages'; end if;
+  if not private.is_admin() and (select count(*) from public.community_threads
+      where started_by = v_me and created_at > now() - interval '1 day') >= 10 then raise exception 'too_fast'; end if;
+  insert into public.community_threads (first_id, second_id, started_by) values (v_first, v_second, v_me)
+  on conflict (first_id, second_id) do nothing;
+  select id into v_id from public.community_threads where first_id = v_first and second_id = v_second;
+  return v_id;
+end;
+$$;
+
+create or replace function public.community_send_dm(p_thread bigint, p_body text, p_reply_to bigint default null)
+returns bigint language plpgsql security definer set search_path = '' as $$
+declare v_me uuid := private.need_member(); t public.community_threads; v_id bigint;
+begin
+  select * into t from public.community_threads where id = p_thread and v_me in (first_id, second_id);
+  if not found then raise exception 'not_found'; end if;
+  if not private.can_message(case when t.first_id = v_me then t.second_id else t.first_id end) then raise exception 'no_messages'; end if;
+  if char_length(trim(coalesce(p_body, ''))) = 0 then raise exception 'empty'; end if;
+  if char_length(p_body) > 2000 then raise exception 'too_long'; end if;
+  if (select count(*) from public.community_dms where author_id = v_me and created_at > now() - interval '1 minute') >= 20 then raise exception 'too_fast'; end if;
+  if p_reply_to is not null and not exists (select 1 from public.community_dms where id = p_reply_to and thread_id = t.id and removed_at is null) then p_reply_to := null; end if;
+  insert into public.community_dms (thread_id, author_id, reply_to, body) values (t.id, v_me, p_reply_to, trim(p_body)) returning id into v_id;
+  update public.community_threads set version = version + 1, last_at = now(),
+    first_read_at = case when first_id = v_me then now() else first_read_at end,
+    second_read_at = case when second_id = v_me then now() else second_read_at end
+  where id = t.id;
+  return v_id;
+end;
+$$;
+
+create or replace function public.community_read_thread(p_thread bigint)
+returns void language sql security definer set search_path = '' as $$
+  update public.community_threads set
+    first_read_at = case when first_id = auth.uid() then now() else first_read_at end,
+    second_read_at = case when second_id = auth.uid() then now() else second_read_at end
+  where id = p_thread and auth.uid() in (first_id, second_id);
+$$;
+
 create or replace function private.target(p_kind text, p_id bigint, out author uuid, out body text)
 language plpgsql stable security definer set search_path = '' as $$
 begin
@@ -779,6 +1063,11 @@ begin
     select c.author_id, c.body into author, body from public.community_comments c where c.id = p_id;
   elsif p_kind = 'message' then
     select m.author_id, m.body into author, body from public.community_messages m where m.id = p_id;
+  elsif p_kind = 'dm' then
+    -- Only the two people in the conversation, or an admin once it has been reported.
+    select d.author_id, d.body into author, body from public.community_dms d join public.community_threads t on t.id = d.thread_id
+    where d.id = p_id and (auth.uid() in (t.first_id, t.second_id) or (private.is_admin() and exists (
+      select 1 from public.community_reports r where r.target_kind = 'dm' and r.target_id = d.id)));
   end if;
   if author is null then raise exception 'not_found'; end if;
 end;
@@ -808,14 +1097,19 @@ begin
     update public.community_posts set removed_at = now(), removed_by = v_me, pinned = false where id = p_id and removed_at is null;
   elsif p_kind = 'comment' then
     update public.community_comments set removed_at = now(), removed_by = v_me where id = p_id and removed_at is null;
-  else
+  elsif p_kind = 'message' then
     update public.community_messages set removed_at = now(), removed_by = v_me where id = p_id and removed_at is null returning room_id into v_room;
     perform private.bump_chat(v_room);
+  else
+    update public.community_dms set removed_at = now(), removed_by = v_me where id = p_id and removed_at is null returning thread_id into v_room;
+    update public.community_threads set version = version + 1 where id = v_room;
   end if;
   update public.community_reports set resolved_at = now(), resolved_by = v_me,
     outcome = case when t.author = v_me then 'Taken down by its writer' else 'Removed' end
   where target_kind = p_kind and target_id = p_id and resolved_at is null;
-  if t.author <> v_me then perform private.log('Removed a ' || p_kind, left(t.body, 200)); end if;
+  if t.author <> v_me then
+    perform private.log('Removed a ' || case p_kind when 'dm' then 'private message' when 'message' then 'chat message' else p_kind end, left(t.body, 200));
+  end if;
 end;
 $$;
 
@@ -833,9 +1127,12 @@ begin
   elsif p_kind = 'message' then
     update public.community_messages set removed_at = null, removed_by = null where id = p_id returning room_id into v_room;
     perform private.bump_chat(v_room);
+  elsif p_kind = 'dm' then
+    update public.community_dms set removed_at = null, removed_by = null where id = p_id returning thread_id into v_room;
+    update public.community_threads set version = version + 1 where id = v_room;
   else raise exception 'not_found';
   end if;
-  perform private.log('Put back a ' || p_kind, p_id::text);
+  perform private.log('Put back something that was taken down', '');
 end;
 $$;
 
@@ -848,7 +1145,7 @@ begin
   if not found then raise exception 'not_found'; end if;
   update public.community_reports set resolved_at = now(), resolved_by = auth.uid(), outcome = 'Kept'
   where target_kind = r.target_kind and target_id = r.target_id and resolved_at is null;
-  perform private.log('Kept a reported ' || r.target_kind, left(r.snapshot, 200));
+  perform private.log('Looked at a report and left it up', left(r.snapshot, 200));
 end;
 $$;
 
@@ -865,6 +1162,8 @@ begin
     update public.community_posts set removed_at = now(), removed_by = auth.uid(), pinned = false where author_id = p_user and removed_at is null;
     update public.community_comments set removed_at = now(), removed_by = auth.uid() where author_id = p_user and removed_at is null;
     update public.community_messages set removed_at = now(), removed_by = auth.uid() where author_id = p_user and removed_at is null;
+    update public.community_dms set removed_at = now(), removed_by = auth.uid() where author_id = p_user and removed_at is null;
+    update public.community_threads set version = version + 1 where p_user in (first_id, second_id);
     update public.community_rooms set chat_version = chat_version + 1 where kind = 'chat';
     update public.community_reports set resolved_at = now(), resolved_by = auth.uid(), outcome = 'Member blocked'
     where target_author = p_user and resolved_at is null;
@@ -897,7 +1196,7 @@ $$;
 create or replace function public.community_save_event(p_id bigint, p_title text, p_description text,
   p_starts timestamptz, p_ends timestamptz, p_zoom text, p_recording text, p_announce boolean)
 returns bigint language plpgsql security definer set search_path = '' as $$
-declare v_me uuid := private.need_admin(); v_id bigint := p_id; v_room bigint;
+declare v_me uuid := private.need_admin(); v_id bigint := p_id; v_room bigint; v_post bigint;
 begin
   if p_id is null then
     insert into public.community_events (title, description, starts_at, ends_at, zoom_url, recording_url, created_by)
@@ -913,7 +1212,9 @@ begin
     select id into v_room from public.community_rooms where kind = 'announcements' and hidden_at is null order by sort_order limit 1;
     if v_room is not null then
       insert into public.community_posts (room_id, author_id, title, body, event_id)
-      values (v_room, v_me, trim(p_title), coalesce(nullif(trim(p_description), ''), 'New Zoom call on the calendar.'), v_id);
+      values (v_room, v_me, trim(p_title), coalesce(nullif(trim(p_description), ''), 'New Zoom call on the calendar.'), v_id)
+      returning id into v_post;
+      perform private.announce(v_post);
     end if;
   end if;
   return v_id;
@@ -1019,7 +1320,8 @@ begin
 end;
 $$;
 
-create or replace function public.community_save_room(p_slug text, p_name text, p_description text, p_kind text, p_order int, p_hidden boolean)
+create or replace function public.community_save_room(p_slug text, p_name text, p_emoji text, p_group text, p_description text,
+  p_kind text, p_order int, p_admins_only boolean, p_hidden boolean)
 returns text language plpgsql security definer set search_path = '' as $$
 declare v_slug text := p_slug;
 begin
@@ -1032,12 +1334,13 @@ begin
     if exists (select 1 from public.community_rooms where slug = v_slug) then
       v_slug := v_slug || '-' || (select count(*) + 1 from public.community_rooms);
     end if;
-    insert into public.community_rooms (slug, name, description, kind, sort_order, icon)
-    values (v_slug, trim(p_name), trim(coalesce(p_description, '')), p_kind, coalesce(p_order, 100),
-      case when p_kind = 'chat' then 'MessagesSquare' else 'MessageCircle' end);
+    insert into public.community_rooms (slug, name, emoji, group_name, description, kind, sort_order, admins_only)
+    values (v_slug, trim(p_name), trim(coalesce(p_emoji, '')), coalesce(nullif(trim(p_group), ''), 'General Community'),
+      trim(coalesce(p_description, '')), p_kind, coalesce(p_order, 100), p_kind = 'posts' and coalesce(p_admins_only, false));
   else
-    update public.community_rooms set name = trim(p_name), description = trim(coalesce(p_description, '')),
-      sort_order = coalesce(p_order, sort_order), hidden_at = case when p_hidden then coalesce(hidden_at, now()) end
+    update public.community_rooms set name = trim(p_name), emoji = trim(coalesce(p_emoji, '')),
+      group_name = coalesce(nullif(trim(p_group), ''), 'General Community'), description = trim(coalesce(p_description, '')),
+      admins_only = kind not in ('chat', 'library') and coalesce(p_admins_only, false), sort_order = coalesce(p_order, sort_order), hidden_at = case when p_hidden then coalesce(hidden_at, now()) end
     where slug = v_slug;
     if not found then raise exception 'not_found'; end if;
   end if;
@@ -1071,7 +1374,7 @@ begin
     'books', coalesce((select jsonb_agg(private.book_json(b) order by b.month desc) from public.community_books b), '[]'::jsonb),
     'topics', coalesce((select jsonb_agg(private.topic_json(t) order by t.starts_on desc, t.id desc) from public.community_topics t), '[]'::jsonb),
     'rooms', coalesce((select jsonb_agg(jsonb_build_object('slug', r.slug, 'name', r.name, 'description', r.description,
-      'kind', r.kind, 'icon', r.icon, 'order', r.sort_order, 'hidden', r.hidden_at is not null) order by r.sort_order, r.id)
+      'kind', r.kind, 'emoji', r.emoji, 'group', r.group_name, 'adminsOnly', r.admins_only, 'order', r.sort_order, 'hidden', r.hidden_at is not null) order by r.sort_order, r.id)
       from public.community_rooms r), '[]'::jsonb));
 end;
 $$;
@@ -1123,9 +1426,12 @@ end $$;
 -- The rooms
 -- ---------------------------------------------------------------------------
 
-insert into public.community_rooms (slug, name, description, kind, icon, sort_order) values
-  ('announcements', 'Announcements', 'News and Zoom calls. Add a call to your calendar right from here.', 'announcements', 'Megaphone', 1),
-  ('herlounge', 'HERLounge', 'The open chat. Come in any time and talk.', 'chat', 'MessagesSquare', 2),
-  ('healing-theme', 'Monthly Healing Theme', 'What we are working on together this month.', 'theme', 'Sparkles', 3),
-  ('readher-room', 'ReadHER Room', 'Our book of the month.', 'book', 'BookOpen', 4),
-  ('the-word-and-the-work', 'The Word and the Work', 'Scripture and what is happening in the brain, on one topic for a few weeks.', 'devotional', 'BookHeart', 5);
+-- Names, emoji and order follow Jazmine's old Circle space, with Announcements added.
+insert into public.community_rooms (slug, name, emoji, description, kind, admins_only, sort_order) values
+  ('start-here', 'Start Here', '👋', 'New? Read this first.', 'posts', true, 1),
+  ('announcements', 'Announcements', '📣', 'News and Zoom calls. Add a call to your calendar right from here.', 'announcements', true, 2),
+  ('resource-library', 'Resource Library', '📖', 'Worksheets, recordings and earlier topics.', 'library', true, 3),
+  ('readher-room', 'ReadHER Room', '📚', 'Our book of the month.', 'book', false, 4),
+  ('healing-theme', 'Monthly Healing Theme', '📚', 'What we are working on together this month.', 'theme', false, 5),
+  ('the-word-the-work', 'The Word + The Work', '🙏🏾', 'Scripture and what is happening in the brain, one topic for a few weeks.', 'devotional', false, 6),
+  ('her-lounge', 'HER Lounge', '💬', 'The open chat. Come in any time and talk.', 'chat', false, 7);

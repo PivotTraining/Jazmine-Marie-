@@ -22,10 +22,14 @@ const dayOf = (iso: string) => {
 };
 
 /**
- * The open chat. It asks for new messages every 3 seconds while people are
+ * HER Lounge, and private messages between two members. It asks for new messages every 3 seconds while people are
  * talking, slows down when the room goes quiet, and stops when the tab is hidden.
  */
-export function ChatRoom({ room, name, description, first, isAdmin }: { room: string; name: string; description: string; first: Chat; isAdmin: boolean }) {
+export function ChatRoom({ source, name, header, first, isAdmin, canSend = true }: {
+  source: { room: string } | { thread: number }; name: string; header: React.ReactNode; first: Chat; isAdmin: boolean; canSend?: boolean;
+}) {
+  const isRoom = "room" in source;
+  const address = "room" in source ? `room=${encodeURIComponent(source.room)}` : `thread=${source.thread}`;
   const [older, setOlder] = useState<ChatMessage[]>([]);
   const [recent, setRecent] = useState<ChatMessage[]>(first.messages ?? []);
   const [more, setMore] = useState(Boolean(first.more));
@@ -62,12 +66,12 @@ export function ChatRoom({ room, name, description, first, isAdmin }: { room: st
   }, []);
 
   const refresh = useCallback(async () => {
-    const response = await fetch(`/api/community/chat?room=${encodeURIComponent(room)}&version=${version.current}`, { cache: "no-store" });
+    const response = await fetch(`/api/community/chat?${address}&version=${version.current}`, { cache: "no-store" });
     if (response.status === 403) { setClosed(true); return; }
     if (!response.ok) throw new Error("chat");
     take(await response.json());
     setNotice((now) => (now.startsWith("Trying to reconnect") ? "" : now));
-  }, [room, take]);
+  }, [address, take]);
 
   useEffect(() => {
     if (closed) return;
@@ -116,7 +120,7 @@ export function ChatRoom({ room, name, description, first, isAdmin }: { room: st
     const firstId = messages[0]?.id;
     if (!firstId) return;
     try {
-      const response = await fetch(`/api/community/chat?room=${encodeURIComponent(room)}&before=${firstId}`, { cache: "no-store" });
+      const response = await fetch(`/api/community/chat?${address}&before=${firstId}`, { cache: "no-store" });
       if (!response.ok) throw new Error("chat");
       const chat: Chat = await response.json();
       keepPlace.current = list.current ? list.current.scrollHeight - list.current.scrollTop : null;
@@ -126,7 +130,7 @@ export function ChatRoom({ room, name, description, first, isAdmin }: { room: st
   };
 
   const post = async (body: Record<string, unknown>) => {
-    const response = await fetch("/api/community/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ room, ...body }) });
+    const response = await fetch("/api/community/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...source, ...body }) });
     const answer = await response.json().catch(() => null);
     if (!response.ok) {
       if (answer?.closed) setClosed(true);
@@ -173,16 +177,13 @@ export function ChatRoom({ room, name, description, first, isAdmin }: { room: st
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-white">
-      <header className="shrink-0 border-b border-berry-100 px-5 py-4 sm:px-8">
-        <h1 className="display display-as-written text-3xl text-pink-600">{name}</h1>
-        <p className="text-sm text-berry-600">{description}</p>
-      </header>
+      {header}
 
       <div className="relative min-h-0 flex-1">
-        <div ref={list} onScroll={onScroll} className="h-full overflow-y-auto overscroll-contain px-3 py-4 sm:px-6" role="log" aria-label={`Messages in ${name}`}>
+        <div ref={list} onScroll={onScroll} className="h-full overflow-y-auto overscroll-contain px-3 py-4 sm:px-6" role="log" aria-label={isRoom ? `Messages in ${name}` : `Messages with ${name}`}>
           <div className="mx-auto flex min-h-full max-w-3xl flex-col justify-end">
             {more && <button type="button" onClick={loadOlder} className="btn btn-line btn-small mx-auto mb-4">Show older messages</button>}
-            {messages.length === 0 && <p className="py-16 text-center text-lg font-semibold text-berry-700">Nobody has said anything yet. Say hey.</p>}
+            {messages.length === 0 && <p className="py-16 text-center text-lg font-semibold text-berry-700">{isRoom ? "Nobody has said anything yet. Say hey." : "Just the two of you in here."}</p>}
             {messages.map((message) => {
               const day = ready ? dayOf(message.createdAt) : "";
               const newDay = ready && day !== lastDay;
@@ -208,9 +209,9 @@ export function ChatRoom({ room, name, description, first, isAdmin }: { room: st
                       )}
                     </div>
                     <div className="flex shrink-0 items-start opacity-100 lg:opacity-0 lg:group-focus-within:opacity-100 lg:group-hover:opacity-100">
-                      <button type="button" onClick={() => heart(message)} aria-label="Heart this message" className="hidden h-9 w-9 items-center justify-center rounded-full text-berry-600 hover:bg-white sm:flex"><Heart className="h-4.5 w-4.5" /></button>
+                      {isRoom && <button type="button" onClick={() => heart(message)} aria-label="Heart this message" className="flex h-9 w-9 items-center justify-center rounded-full text-berry-600 hover:bg-white"><Heart className="h-4.5 w-4.5" /></button>}
                       <button type="button" onClick={() => { setReplyTo(message); input.current?.focus(); }} aria-label={`Reply to ${message.author.name}`} className="flex h-9 w-9 items-center justify-center rounded-full text-berry-600 hover:bg-white"><CornerUpLeft className="h-4.5 w-4.5" /></button>
-                      <ItemMenu kind="message" id={message.id} author={message.author} mine={message.mine} isAdmin={isAdmin} onChanged={reload} />
+                      <ItemMenu kind={isRoom ? "message" : "dm"} id={message.id} author={message.author} mine={message.mine} isAdmin={isAdmin} onChanged={reload} />
                     </div>
                   </div>
                 </Fragment>
@@ -223,7 +224,9 @@ export function ChatRoom({ room, name, description, first, isAdmin }: { room: st
 
       <div className="shrink-0 border-t border-berry-100 px-3 py-3 sm:px-6">
         <div className="mx-auto max-w-3xl">
-          {closed ? (
+          {!canSend ? (
+            <p className="py-2 font-semibold">She isn&apos;t taking messages right now.</p>
+          ) : closed ? (
             <p className="py-2 font-semibold">This chat is closed to you right now. <a href="/community" className="text-pink-700 underline underline-offset-2">See why</a></p>
           ) : (
             <>

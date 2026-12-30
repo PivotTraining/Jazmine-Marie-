@@ -21,7 +21,7 @@ body:has(.oc) > footer {
   text-wrap: balance;
 }
 
-/* OvercomeHER, HERLounge and ReadHER Room keep their capitals. */
+/* OvercomeHER, HER Lounge and ReadHER Room keep their capitals. */
 .oc .display-as-written {
   text-transform: none;
 }

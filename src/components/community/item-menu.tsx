@@ -30,7 +30,7 @@ export function ItemMenu({ kind, id, author, mine, isAdmin, pinned, onEdit, onCh
   const [pending, start] = useTransition();
   const box = useRef<HTMLDivElement>(null);
   const name = useId();
-  const word = kind === "message" ? "message" : kind;
+  const word = kind === "dm" ? "message" : kind;
 
   useEffect(() => {
     if (!open) return;
@@ -63,7 +63,7 @@ export function ItemMenu({ kind, id, author, mine, isAdmin, pinned, onEdit, onCh
             <>
               {mine && onEdit && <button type="button" className={item} onClick={() => { setOpen(false); onEdit(); }}>Edit</button>}
               {isAdmin && kind === "post" && <button type="button" disabled={pending} className={item} onClick={() => run(() => pinPost(id, !pinned), "close")}>{pinned ? "Unpin" : "Pin to the top"}</button>}
-              {(mine || isAdmin) && <button type="button" className={item} onClick={() => setStep("remove")}>Take down</button>}
+              {(mine || (isAdmin && kind !== "dm")) && <button type="button" className={item} onClick={() => setStep("remove")}>Take down</button>}
               {!mine && <button type="button" className={item} onClick={() => setStep("report")}>Report</button>}
               {!mine && !author.isAdmin && <button type="button" className={item} onClick={() => setStep("hide")}>Hide {author.name}</button>}
             </>

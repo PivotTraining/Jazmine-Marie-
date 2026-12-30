@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
-import { Heart, MessageCircle, Pin } from "lucide-react";
-import { editPost, heartPost } from "@/app/community/actions";
+import { Bookmark, Heart, MessageCircle, Pin } from "lucide-react";
+import { bookmark, editPost, heartPost } from "@/app/community/actions";
 import type { Post } from "@/lib/community/types";
 import { Avatar, Name } from "./avatar";
 import { EventCard } from "./event-card";
@@ -18,6 +18,7 @@ export function PostCard({ post, isAdmin, full = false, showRoom = false }: { po
   const [editing, setEditing] = useState(false);
   const [open, setOpen] = useState(full || post.body.length <= LONG);
   const [heart, flip] = useOptimistic({ on: post.hearted, count: post.hearts }, (now) => ({ on: !now.on, count: now.count + (now.on ? -1 : 1) }));
+  const [saved, setSaved] = useOptimistic(post.saved);
   const [, start] = useTransition();
   const href = `/community/posts/${post.id}`;
 
@@ -30,7 +31,7 @@ export function PostCard({ post, isAdmin, full = false, showRoom = false }: { po
           <Name person={post.author} />
           <p className="text-sm text-berry-600">
             <Ago iso={post.createdAt} />{post.edited && ", edited"}
-            {showRoom && <> in <Link href={`/community/rooms/${post.room.slug}`} className="font-semibold text-pink-700 hover:underline">{post.room.name}</Link></>}
+            {showRoom && <> in <Link href={`/community/rooms/${post.room.slug}`} className="font-semibold text-pink-700 hover:underline">{post.room.emoji} {post.room.name}</Link></>}
           </p>
         </div>
         <ItemMenu kind="post" id={post.id} author={post.author} mine={post.mine} isAdmin={isAdmin} pinned={post.pinned} onEdit={() => setEditing(true)} />
@@ -63,6 +64,11 @@ export function PostCard({ post, isAdmin, full = false, showRoom = false }: { po
             <MessageCircle className="h-5 w-5" />{post.comments === 0 ? "Comment" : `${post.comments} ${post.comments === 1 ? "comment" : "comments"}`}
           </Link>
         )}
+        <button type="button" aria-pressed={saved} aria-label={saved ? "Remove from your bookmarks" : "Bookmark this post"}
+          onClick={() => start(async () => { setSaved(!saved); await bookmark(post.id, !saved); })}
+          className="ml-auto flex h-10 w-10 items-center justify-center rounded-full hover:bg-pink-50">
+          <Bookmark className={`h-5 w-5 ${saved ? "fill-pink-500 text-pink-500" : ""}`} />
+        </button>
       </footer>
     </article>
   );

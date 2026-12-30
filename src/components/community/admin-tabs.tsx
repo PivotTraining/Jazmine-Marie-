@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 const TABS = [
   ["/community/admin", "To do"],
   ["/community/admin/month", "Theme and book"],
-  ["/community/admin/topics", "The Word and the Work"],
+  ["/community/admin/topics", "The Word + The Work"],
   ["/community/admin/calls", "Zoom calls"],
   ["/community/admin/library", "Library"],
   ["/community/admin/rooms", "Rooms"],

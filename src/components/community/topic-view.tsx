@@ -6,7 +6,7 @@ import { RichText } from "./rich-text";
 
 const shortDay = (day: string) => dayLabel(day, { month: "long", day: "numeric" });
 
-/** The Word and the Work: scripture and theology on one side, the brain and a practice on the other. */
+/** The Word + The Work: scripture and theology on one side, the brain and a practice on the other. */
 export function TopicView({ topic, partId, slug }: { topic: Topic | null; partId: number | null; slug: string }) {
   if (!topic) return <Empty>The first topic isn&apos;t up yet.</Empty>;
   const part = topic.parts.find((p) => p.id === partId) ?? topic.parts.at(-1);
@@ -26,7 +26,7 @@ export function TopicView({ topic, partId, slug }: { topic: Topic | null; partId
         {topic.nextPartOn && <p className="mt-4 font-semibold text-berry-700">The next part opens {dayLabel(topic.nextPartOn)}.</p>}
       </div>
       {part ? <PartView part={part} /> : null}
-      <p><Link href="/community/library#topics" className="font-bold text-pink-700 hover:underline">Read earlier topics</Link></p>
+      <p><Link href="/community/rooms/resource-library#topics" className="font-bold text-pink-700 hover:underline">Read earlier topics</Link></p>
     </section>
   );
 }
