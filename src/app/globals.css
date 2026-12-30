@@ -116,6 +116,8 @@
 }
 
 body {
+  /* Slide-in animations start off screen; don't let them widen the page on phones. */
+  overflow-x: clip;
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-body), system-ui, sans-serif;

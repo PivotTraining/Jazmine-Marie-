@@ -77,7 +77,7 @@ export default function OvercomeHERPage() {
               <p>
                 This is a space for women who are tired of performing strength and
                 ready to actually build it. Women who know that real growth starts
-                with honesty with yourself, with God, and with a circle of women
+                with being honest with yourself, with God, and with a circle of women
                 who won&apos;t let you stay stuck.
               </p>
               <p>
