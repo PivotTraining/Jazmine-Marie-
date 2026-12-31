@@ -158,25 +158,15 @@ export default function SpeakingPage() {
 
       {/* Event Photos */}
       <Section variant="warm" size="md">
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5">
+        <div className="grid grid-cols-2 gap-3 md:gap-5">
           {[
-            { src: IMAGES.speakingEvent1, alt: "Jazmine hosting Valentine's event with heart balloons", position: "center", tall: false },
-            { src: IMAGES.speakingEvent2, alt: "Jazmine speaking in hot pink with women laughing", position: "center", tall: false },
-            { src: IMAGES.speakingEvent4, alt: "Jazmine presenting Overcoming Shame to become an OvercomeHER", position: "center", tall: false },
-            { src: IMAGES.jazmineSpeakerCta, alt: "Jazmine speaking in hot pink on stage", position: "center", tall: false },
-            { src: IMAGES.speakingEvent5, alt: "Jazmine waving to the room from the stage", position: "center", tall: true },
+            { src: IMAGES.speakingEvent2, alt: "Women laughing while Jazmine speaks", position: "object-center" },
+            { src: IMAGES.speakingEvent4, alt: "Jazmine presenting Overcoming Shame to become an OvercomeHER", position: "object-left" },
+            { src: IMAGES.speakingEvent5, alt: "Jazmine waving to the room from the stage", position: "object-[50%_35%]" },
+            { src: IMAGES.jazmineSpeakerCta, alt: "Jazmine speaking on stage with her notes in hand", position: "object-center" },
           ].map((img) => (
-            <div
-              key={img.alt}
-              className={`overflow-hidden rounded-lg ${img.tall ? "col-span-2 aspect-[4/3] md:col-span-1 md:aspect-[3/2]" : "aspect-square md:aspect-[3/2]"}`}
-            >
-              <Image
-                src={img.src}
-                alt={img.alt}
-                width={600}
-                height={img.tall ? 800 : 340}
-                className="w-full h-full object-cover"
-              />
+            <div key={img.alt} className="relative aspect-square overflow-hidden rounded-lg md:aspect-[3/2]">
+              <Image src={img.src} alt={img.alt} fill className={`object-cover ${img.position}`} sizes="50vw" />
             </div>
           ))}
         </div>
