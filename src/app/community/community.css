@@ -117,6 +117,13 @@ body:has(.oc) > footer {
   color: var(--color-berry-900);
 }
 
+.oc .tab-strip {
+  scrollbar-width: none;
+}
+.oc .tab-strip::-webkit-scrollbar {
+  display: none;
+}
+
 .oc .card {
   border-radius: 8px;
   background: #fff;

@@ -6,5 +6,5 @@ export const metadata = { title: "Run the community" };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   await requireCommunityAdmin("/community/admin");
-  return <><PageBar title="Run the community" note="Only admins see this part." /><Page><AdminTabs />{children}</Page></>;
+  return <><PageBar title="Run the community" note="Only admins see this part." /><AdminTabs /><Page>{children}</Page></>;
 }

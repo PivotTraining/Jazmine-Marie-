@@ -5,7 +5,7 @@ import { MEMBERSHIP } from "@/lib/constants";
 /** The one membership: price and button on the left, what's included on the right. */
 export function MembershipCard({ action }: { action: ReactNode }) {
   return (
-    <div className="mx-auto max-w-6xl overflow-hidden rounded-lg bg-white border border-warm-200 grid lg:grid-cols-[5fr_6fr]">
+    <div className="overflow-hidden rounded-lg bg-white border border-warm-200 grid lg:grid-cols-[5fr_6fr]">
       <div className="bg-berry-900 text-white p-7 md:p-10 flex flex-col">
         <h2 className="text-3xl leading-tight md:text-4xl">{MEMBERSHIP.name}</h2>
         <p className="mt-3 text-berry-100">{MEMBERSHIP.tagline}</p>
