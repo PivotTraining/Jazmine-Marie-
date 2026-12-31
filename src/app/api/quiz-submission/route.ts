@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isTestCopy } from "@/lib/community/is-test-copy";
 import { triggerQuizNurture } from "@/lib/resend";
 
 export async function POST(request: NextRequest) {
@@ -14,6 +15,9 @@ export async function POST(request: NextRequest) {
     if (!emailRegex.test(email)) {
       return NextResponse.json({ error: "Invalid email address" }, { status: 400 });
     }
+
+    // The test copy has nowhere to save an answer. Show the result, keep nothing.
+    if (isTestCopy()) return NextResponse.json({ success: true, nurtureQueued: false });
 
     const source = request.headers.get("referer") || "direct";
     const normalizedEmail = String(email).trim().toLowerCase();
