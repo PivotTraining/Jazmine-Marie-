@@ -91,7 +91,7 @@ export function ItemMenu({ kind, id, author, mine, isAdmin, pinned, onEdit, onCh
                 <legend className="mb-1 font-semibold">What&apos;s wrong with it?</legend>
                 {REASONS.map(([value, label]) => (
                   <label key={value} className="flex min-h-11 items-center gap-3 py-1">
-                    <input type="radio" name={name} value={value} checked={reason === value} onChange={() => setReason(value)} className="h-4 w-4 accent-pink-600" />{label}
+                    <input type="radio" name={name} value={value} checked={reason === value} onChange={() => setReason(value)} className="h-5 w-5 shrink-0 accent-pink-600" />{label}
                   </label>
                 ))}
               </fieldset>

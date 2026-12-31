@@ -113,7 +113,7 @@ export function Area({ label, name, hint, rows = 4, ...input }: { label: string;
 export function Check({ label, name, defaultChecked }: { label: string; name: string; defaultChecked?: boolean }) {
   return (
     <label className="flex min-h-11 items-center gap-3 font-medium">
-      <input type="checkbox" name={name} defaultChecked={defaultChecked} className="h-5 w-5 accent-pink-600" />
+      <input type="checkbox" name={name} defaultChecked={defaultChecked} className="h-5 w-5 shrink-0 accent-pink-600" />
       {label}
     </label>
   );
