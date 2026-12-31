@@ -1,25 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import {
-  Heart,
-  ArrowRight,
-  Users,
-  BookOpen,
-  MessageCircle,
-  Sparkles,
-  Calendar,
-  Shield,
-  Megaphone,
-  Library,
-  HandHeart,
-} from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { Section } from "@/components/ui/section";
 import { Button } from "@/components/ui/button";
 import { AnimateOnScroll } from "@/components/ui/animate-on-scroll";
+import { Wordmark } from "@/components/wordmark";
 import { CIRCLE_ROOMS, MEMBERSHIP, IMAGES } from "@/lib/constants";
-
-const ROOM_ICONS = { Heart, Megaphone, Library, BookOpen, Sparkles, HandHeart, MessageCircle };
 
 export const metadata: Metadata = {
   title: "OvercomeHER Circle",
@@ -31,36 +18,28 @@ export default function OvercomeHERPage() {
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-warm-800 via-warm-900 to-warm-800">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_40%,rgba(232,147,106,0.2),transparent_60%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(185,152,194,0.15),transparent_50%)]" />
-        <div className="relative mx-auto max-w-7xl px-6 py-24 md:py-32 lg:py-40 lg:px-8 text-center">
-          <Image
-            src={IMAGES.overcomeherLogoAlt}
-            alt="OvercomeHER Circle logo"
-            width={80}
-            height={80}
-            className="mx-auto mb-6"
-          />
-          <p className="text-sm uppercase tracking-[0.3em] text-blush-300 font-[family-name:var(--font-body)] font-medium">
-            OvercomeHER Circle
-          </p>
-          <h1 className="mt-6 text-5xl md:text-6xl lg:text-7xl font-semibold text-white leading-tight max-w-4xl mx-auto">
-            A community for women who are{" "}
-            <span className="italic text-blush-300">done pretending</span>{" "}
-            they&apos;re fine
-          </h1>
-          <p className="mt-6 max-w-2xl mx-auto text-lg text-warm-300 leading-relaxed font-[family-name:var(--font-body)]">
-            OvercomeHER Circle is a healing-centered membership community where
-            women come to do the real work of healing, growing, and stepping into
-            who they were always meant to be.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-4">
-            <Link href="/overcomeher/membership">
-              <Button variant="warm" size="lg">
-                See the Membership <ArrowRight className="h-5 w-5" />
-              </Button>
-            </Link>
+      <section className="bg-warm-900 text-white">
+        <div className="mx-auto grid max-w-7xl lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-16 lg:px-8 lg:py-20">
+          <div className="relative aspect-[4/3] overflow-hidden lg:order-last lg:aspect-[4/5] lg:rounded-lg">
+            <Image src={IMAGES.jazmineSpeakerCta} alt="Jazmine speaking at an OvercomeHER event" fill priority className="object-cover object-[62%_50%]" sizes="(max-width: 1024px) 100vw, 45vw" />
+          </div>
+          <div className="px-6 py-12 lg:p-0">
+            <Wordmark onDark className="text-2xl md:text-3xl" />
+            <h1 className="mt-5 text-[2.6rem] leading-[1.03] md:text-6xl lg:text-[4.25rem]">
+              A community for women who are done pretending they&apos;re fine
+            </h1>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-warm-200">
+              OvercomeHER Circle is a healing-centered membership community where
+              women come to do the real work of healing, growing, and stepping into
+              who they were always meant to be.
+            </p>
+            <div className="mt-8">
+              <Link href="/overcomeher/membership">
+                <Button variant="primary" size="lg" className="w-full sm:w-auto">
+                  See the Membership <ArrowRight className="h-5 w-5" />
+                </Button>
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -68,12 +47,12 @@ export default function OvercomeHERPage() {
       {/* What is OvercomeHER */}
       <Section variant="default" size="lg">
         <AnimateOnScroll animation="fade-up">
-          <div className="max-w-3xl mx-auto text-center">
-            <h2 className="text-4xl md:text-5xl font-semibold text-warm-900">
+          <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+            <h2 className="text-4xl leading-[1.05] text-warm-900 md:text-5xl">
               This isn&apos;t another{" "}
-              <span className="italic text-blush-400">online group</span>
+              online group
             </h2>
-            <div className="mt-8 space-y-6 text-lg text-warm-700 leading-relaxed font-[family-name:var(--font-body)] text-left">
+            <div className="space-y-6 text-lg leading-relaxed text-warm-700">
               <p>
                 There are a thousand communities online telling you to &ldquo;level up&rdquo;
                 and &ldquo;boss up.&rdquo; OvercomeHER isn&apos;t one of them.
@@ -98,17 +77,17 @@ export default function OvercomeHERPage() {
       {/* Who It's For */}
       <Section variant="warm" size="lg">
         <AnimateOnScroll animation="fade-up">
-          <div className="text-center mb-16">
-            <p className="text-sm uppercase tracking-[0.25em] text-plum-400 font-[family-name:var(--font-body)] font-medium">
+          <div className="mb-10">
+            <p className="text-base font-medium text-warm-500">
               Is This For You?
             </p>
-            <h2 className="mt-4 text-4xl md:text-5xl font-semibold text-warm-900">
+            <h2 className="mt-3 text-4xl leading-[1.05] text-warm-900 md:text-5xl">
               OvercomeHER is for{" "}
-              <span className="italic text-blush-400">the woman who</span>...
+              the woman who...
             </h2>
           </div>
         </AnimateOnScroll>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-4xl mx-auto">
+        <div className="grid border-t border-warm-200 md:grid-cols-2 md:gap-x-12">
           {[
             "Is done with surface-level wellness and wants real transformation",
             "Desires sisterhood, safety, and connection with women who get it",
@@ -120,10 +99,10 @@ export default function OvercomeHERPage() {
             "Is a mother, wife, or caregiver running on fumes",
             "Is ready to do the work and not only talk about it",
           ].map((item, index) => (
-            <AnimateOnScroll key={item} animation="fade-up" delay={index * 80}>
-              <div className="p-5 rounded-xl bg-white border border-warm-100 flex items-start gap-3 h-full">
-                <Heart className="h-5 w-5 text-blush-400 flex-shrink-0 mt-0.5" />
-                <span className="text-warm-800 font-[family-name:var(--font-body)]">
+            <AnimateOnScroll key={item} animation="fade-up">
+              <div className="flex h-full items-start gap-3 border-b border-warm-200 py-4">
+                <Check className="mt-1 h-5 w-5 flex-shrink-0 text-pink-600" />
+                <span className="text-lg text-warm-800">
                   {item}
                 </span>
               </div>
@@ -135,49 +114,42 @@ export default function OvercomeHERPage() {
       {/* What Women Experience */}
       <Section variant="default" size="lg">
         <AnimateOnScroll animation="fade-up">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-semibold text-warm-900">
+          <div className="mb-10">
+            <h2 className="text-4xl leading-[1.05] text-warm-900 md:text-5xl">
               What you&apos;ll{" "}
-              <span className="italic text-blush-400">experience</span>
+              experience
             </h2>
           </div>
         </AnimateOnScroll>
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid gap-x-10 gap-y-8 md:grid-cols-2 lg:grid-cols-4">
           {[
             {
-              icon: BookOpen,
               title: "Guided Healing Content",
               description:
                 "Monthly themes, journaling prompts, teachings, and devotionals designed to help you go deeper.",
             },
             {
-              icon: Users,
               title: "Real Community",
               description:
                 "Discussion rooms where vulnerability is welcomed and sisterhood is the standard.",
             },
             {
-              icon: Calendar,
               title: "Live Gatherings",
               description:
                 "Monthly live sessions and a group gathering on Zoom, led by Jazmine.",
             },
             {
-              icon: Shield,
               title: "A Safe Space",
               description:
                 "A moderated, members-only community built on trust, respect, and emotional safety.",
             },
           ].map((item, index) => (
-            <AnimateOnScroll key={item.title} animation="fade-up" delay={index * 100}>
-              <div className="text-center">
-                <div className="w-16 h-16 rounded-2xl bg-plum-50 flex items-center justify-center mx-auto">
-                  <item.icon className="h-8 w-8 text-plum-400" />
-                </div>
-                <h3 className="mt-4 text-xl font-semibold text-warm-800">
+            <AnimateOnScroll key={item.title} animation="fade-up">
+              <div className="border-t-2 border-warm-900 pt-5">
+                <h3 className="text-xl text-warm-900">
                   {item.title}
                 </h3>
-                <p className="mt-2 text-warm-700 font-[family-name:var(--font-body)]">
+                <p className="mt-2 text-warm-700">
                   {item.description}
                 </p>
               </div>
@@ -189,87 +161,53 @@ export default function OvercomeHERPage() {
       {/* Community Rooms Preview */}
       <Section variant="warm" size="lg">
         <AnimateOnScroll animation="fade-up">
-          <div className="text-center mb-16">
-            <p className="text-sm uppercase tracking-[0.25em] text-plum-400 font-[family-name:var(--font-body)] font-medium">
+          <div className="mb-10">
+            <p className="text-base font-medium text-warm-500">
               Inside the Circle
             </p>
-            <h2 className="mt-4 text-4xl md:text-5xl font-semibold text-warm-900">
+            <h2 className="mt-3 text-4xl leading-[1.05] text-warm-900 md:text-5xl">
               Community{" "}
-              <span className="italic text-blush-400">rooms</span>
+              rooms
             </h2>
           </div>
         </AnimateOnScroll>
 
-        {/* Event images gallery */}
-        <div className="grid grid-cols-3 gap-4 mb-12 max-w-3xl mx-auto">
-          <AnimateOnScroll animation="fade-up" delay={0}>
-            <div className="relative aspect-[4/3] rounded-2xl overflow-hidden">
-              <Image
-                src={IMAGES.speakingEvent1}
-                alt="OvercomeHER community event"
-                fill
-                className="object-cover"
-              />
-            </div>
-          </AnimateOnScroll>
-          <AnimateOnScroll animation="fade-up" delay={100}>
-            <div className="relative aspect-[4/3] rounded-2xl overflow-hidden">
-              <Image
-                src={IMAGES.communityCelebration}
-                alt="OvercomeHER community gathering"
-                fill
-                className="object-cover"
-              />
-            </div>
-          </AnimateOnScroll>
-          <AnimateOnScroll animation="fade-up" delay={200}>
-            <div className="relative aspect-[4/3] rounded-2xl overflow-hidden">
-              <Image
-                src={IMAGES.speakingEvent2}
-                alt="OvercomeHER community connection"
-                fill
-                className="object-cover"
-              />
-            </div>
-          </AnimateOnScroll>
+        <div className="mb-10 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5">
+          <div className="relative col-span-2 aspect-[3/2] overflow-hidden rounded-lg md:col-span-1">
+            <Image src={IMAGES.speakingEvent2} alt="Women laughing together while Jazmine speaks" fill className="object-cover" sizes="(max-width: 768px) 100vw, 33vw" />
+          </div>
+          <div className="relative aspect-square overflow-hidden rounded-lg md:aspect-[3/2]">
+            <Image src={IMAGES.speakingEvent4} alt="Jazmine teaching on overcoming shame" fill className="object-cover object-left" sizes="(max-width: 768px) 50vw, 33vw" />
+          </div>
+          <div className="relative aspect-square overflow-hidden rounded-lg md:aspect-[3/2]">
+            <Image src={IMAGES.speakingEvent3} alt="Jazmine smiling on the mic" fill className="object-cover object-[60%_50%]" sizes="(max-width: 768px) 50vw, 33vw" />
+          </div>
         </div>
 
-        <div className="flex flex-wrap justify-center gap-4">
-          {CIRCLE_ROOMS.map((room, index) => {
-            const Icon = ROOM_ICONS[room.icon];
-            return (
-              <AnimateOnScroll key={room.name} animation="fade-up" delay={index * 80} className="w-full sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.75rem)]">
-                <div className="p-6 rounded-2xl bg-white border border-warm-100 h-full">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 flex-shrink-0 rounded-xl bg-plum-50 flex items-center justify-center">
-                      <Icon className="h-5 w-5 text-plum-400" />
-                    </div>
-                    <h3 className="font-semibold text-warm-800">{room.name}</h3>
-                  </div>
-                  <p className="text-sm text-warm-700 font-[family-name:var(--font-body)]">
-                    {room.description}
-                  </p>
-                </div>
-              </AnimateOnScroll>
-            );
-          })}
-        </div>
+        <dl className="border-t border-warm-300">
+          {CIRCLE_ROOMS.map((room) => (
+            <div key={room.name} className="grid gap-1 border-b border-warm-300 py-5 md:grid-cols-[1fr_1.6fr] md:gap-10">
+              <dt className="text-xl font-semibold tracking-[-0.015em] text-warm-900">{room.name}</dt>
+              <dd className="text-warm-700">{room.description}</dd>
+            </div>
+          ))}
+        </dl>
       </Section>
 
       {/* Culture / Transformation Journey */}
       <Section variant="default" size="lg">
         <AnimateOnScroll animation="fade-up">
-          <div className="max-w-3xl mx-auto text-center">
-            <h2 className="text-4xl md:text-5xl font-semibold text-warm-900">
+          <div className="max-w-3xl">
+            <h2 className="text-4xl leading-[1.05] text-warm-900 md:text-5xl">
               The transformation{" "}
-              <span className="italic text-blush-400">journey</span>
+              journey
             </h2>
-            <p className="mt-6 text-lg text-warm-700 font-[family-name:var(--font-body)]">
+            <p className="mt-6 text-lg text-warm-700">
               Every woman who enters OvercomeHER walks a path of becoming.
             </p>
           </div>
         </AnimateOnScroll>
-        <div className="mt-16 grid md:grid-cols-3 gap-8">
+        <div className="mt-12 grid gap-10 md:grid-cols-3">
           {[
             {
               step: "01",
@@ -293,18 +231,15 @@ export default function OvercomeHERPage() {
                 "You're not the same woman who walked in. You've done the work, built the habits, and found your people. Now you rise, and you rise whole. And you help others do the same.",
             },
           ].map((phase, index) => (
-            <AnimateOnScroll key={phase.step} animation="fade-up" delay={index * 150}>
-              <div className="relative">
-                <span className="text-7xl font-bold text-warm-100">
-                  {phase.step}
-                </span>
-                <h3 className="mt-2 text-2xl font-semibold text-warm-800">
+            <AnimateOnScroll key={phase.step} animation="fade-up">
+              <div className="border-t-2 border-warm-900 pt-5">
+                <h3 className="text-2xl text-warm-900">
                   {phase.title}
                 </h3>
-                <p className="text-blush-400 font-[family-name:var(--font-body)] italic">
+                <p className="font-medium text-pink-600">
                   {phase.subtitle}
                 </p>
-                <p className="mt-3 text-warm-700 font-[family-name:var(--font-body)] leading-relaxed">
+                <p className="mt-3 text-warm-700 leading-relaxed">
                   {phase.description}
                 </p>
               </div>
@@ -314,21 +249,20 @@ export default function OvercomeHERPage() {
       </Section>
 
       {/* Membership Preview + CTA */}
-      <section className="relative overflow-hidden bg-gradient-to-r from-warm-800 via-warm-900 to-warm-800">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(232,147,106,0.15),transparent_60%)]" />
-        <div className="relative mx-auto max-w-7xl px-6 py-20 md:py-28 lg:px-8 text-center">
+      <section className="bg-warm-900">
+        <div className="relative mx-auto max-w-7xl px-6 py-18 md:py-28 lg:px-8">
           <AnimateOnScroll animation="fade-up">
-            <h2 className="text-4xl md:text-5xl font-semibold text-white">
+            <h2 className="max-w-3xl text-4xl leading-[1.05] text-white md:text-5xl">
               Ready to find your place in{" "}
-              <span className="italic text-blush-300">the circle</span>?
+              the circle?
             </h2>
-            <p className="mt-6 max-w-2xl mx-auto text-lg text-warm-300 leading-relaxed font-[family-name:var(--font-body)]">
+            <p className="mt-6 max-w-2xl text-lg text-warm-200">
               There&apos;s one membership, and it opens every room for ${MEMBERSHIP.priceMonthly} a month.
               Your first {MEMBERSHIP.trialDays} days are free.
             </p>
             <div className="mt-8">
               <Link href="/overcomeher/membership">
-                <Button variant="warm" size="lg">
+                <Button variant="primary" size="lg">
                   See the Membership <ArrowRight className="h-5 w-5" />
                 </Button>
               </Link>

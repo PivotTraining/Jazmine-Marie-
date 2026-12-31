@@ -173,8 +173,4 @@ export const IMAGES = {
   speakingEvent4: "/images/speaking-event-4.jpg", // 5184x3456
   speakingEvent5: "/images/speaking-event-5.jpg", // 4016x6016 (portrait)
   speakingEvent6: "/images/speaking-event-6.jpg", // 2624x3936 (portrait)
-
-  // Community
-  communityCelebration: "/images/community-3.jpg", // 1000x661
-  communitySisterhood: "/images/community-4.jpg", // 388x257 — TODO: needs higher-res original
 } as const;

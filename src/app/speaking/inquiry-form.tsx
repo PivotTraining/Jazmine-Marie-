@@ -46,12 +46,12 @@ export function SpeakingInquiryForm() {
 
   if (submitted) {
     return (
-      <div className="text-center py-12 px-8 rounded-2xl bg-white">
-        <CheckCircle2 className="h-16 w-16 text-sage-400 mx-auto mb-4" />
+      <div className="border-t-2 border-warm-900 py-8">
+        <CheckCircle2 className="mb-4 h-10 w-10 text-pink-600" />
         <h3 className="text-2xl font-semibold text-warm-800">
           Thank you for your inquiry!
         </h3>
-        <p className="mt-2 text-warm-500 font-[family-name:var(--font-body)]">
+        <p className="mt-2 text-warm-500">
           We&apos;ll review your request and get back to you within 48 hours.
         </p>
       </div>
@@ -59,16 +59,16 @@ export function SpeakingInquiryForm() {
   }
 
   const inputClass =
-    "w-full px-4 py-3 rounded-xl bg-white border border-warm-200 text-warm-800 placeholder:text-warm-300 focus:border-plum-300 focus:ring-2 focus:ring-plum-100 focus:outline-none transition-all font-[family-name:var(--font-body)]";
+    "min-h-12 w-full rounded-lg border border-warm-400 bg-white px-4 py-3 text-warm-900 placeholder:text-warm-500 focus:border-pink-500 focus:outline-none focus:ring-1 focus:ring-pink-500";
   const labelClass =
-    "block text-sm font-medium text-warm-700 mb-1.5 font-[family-name:var(--font-body)]";
+    "mb-1.5 block font-medium text-warm-900";
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 p-8 rounded-2xl bg-white shadow-sm">
+    <form onSubmit={handleSubmit} className="space-y-6">
       {error && (
         <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 flex items-start gap-3">
           <AlertCircle className="h-5 w-5 text-rose-500 flex-shrink-0 mt-0.5" />
-          <p className="text-sm text-rose-600 font-[family-name:var(--font-body)]">{error}</p>
+          <p className="text-sm text-rose-600">{error}</p>
         </div>
       )}
 

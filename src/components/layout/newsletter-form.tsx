@@ -36,32 +36,32 @@ export function NewsletterForm() {
 
   if (success) {
     return (
-      <div className="mt-4 flex items-center gap-2 text-sage-400 font-[family-name:var(--font-body)] text-sm">
+      <div className="mt-4 flex items-center gap-2 text-white text-sm">
         <Check className="h-4 w-4" /> You&apos;re subscribed!
       </div>
     );
   }
 
   return (
-    <form className="mt-4 flex gap-2" onSubmit={handleSubmit}>
+    <form className="mt-4 flex flex-wrap gap-2" onSubmit={handleSubmit}>
       <input
         type="email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         placeholder="Your email"
         required
-        className="flex-1 px-4 py-2 rounded-full bg-berry-700 text-white placeholder:text-berry-400 border border-berry-600 focus:border-pink-400 focus:outline-none text-sm font-[family-name:var(--font-body)]"
+        className="min-h-12 min-w-0 flex-1 rounded-lg border border-berry-500 bg-transparent px-4 text-white placeholder:text-berry-300 focus:border-white focus:outline-none"
         aria-label="Email address"
       />
       <button
         type="submit"
         disabled={loading}
-        className="px-5 py-2 rounded-full bg-pink-500 text-white hover:bg-pink-600 transition-colors text-sm font-medium font-[family-name:var(--font-body)] disabled:opacity-50"
+        className="min-h-12 rounded-lg bg-white px-5 font-semibold text-berry-900 transition-colors hover:bg-berry-200 disabled:opacity-50"
       >
         {loading ? "..." : "Join"}
       </button>
       {error && (
-        <p className="text-rose-400 text-xs mt-1">{error}</p>
+        <p className="w-full text-sm text-rose-400">{error}</p>
       )}
     </form>
   );
