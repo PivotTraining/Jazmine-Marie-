@@ -27,7 +27,7 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
   const notice = checkout ? notices[checkout] : undefined;
 
   return (
-    <Section variant="primary" size="lg">
+    <Section variant="warm" size="lg">
       <div className="max-w-3xl">
         <h1 className="text-[2.6rem] leading-[1.03] text-warm-900 md:text-6xl">
           Take your seat in the circle
