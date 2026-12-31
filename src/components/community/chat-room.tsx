@@ -210,7 +210,7 @@ export function ChatRoom({ source, name, header, first, isAdmin, canSend = true 
                     </div>
                     <div className="col-start-2 -ml-3 flex items-start lg:col-start-3 lg:row-start-1 lg:ml-0 lg:opacity-0 lg:group-focus-within:opacity-100 lg:group-hover:opacity-100">
                       {isRoom && (
-                        <button type="button" onClick={() => heart(message)} aria-pressed={message.hearted} aria-label={message.hearts ? `Heart this message, ${message.hearts} so far` : "Heart this message"} className={`flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg text-sm hover:bg-white lg:h-9 lg:min-w-9 ${message.hearted ? "text-pink-600" : "text-berry-500"}`}>
+                        <button type="button" onClick={() => heart(message)} aria-pressed={message.hearted} aria-label={message.hearts ? `Heart this message, ${message.hearts} so far` : "Heart this message"} className={`flex h-11 min-w-11 items-center gap-1.5 rounded-lg pl-3 text-sm hover:bg-white lg:h-9 lg:min-w-9 lg:justify-center lg:pl-0 ${message.hearted ? "text-pink-600" : "text-berry-500"}`}>
                           <Heart strokeWidth={1.75} className={`h-4.5 w-4.5 ${message.hearted ? "fill-pink-600" : ""}`} />{message.hearts > 0 && <span className="lg:hidden">{message.hearts}</span>}
                         </button>
                       )}
