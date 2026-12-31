@@ -27,15 +27,14 @@ export const MEMBERSHIP = {
   stripePriceId: "price_1TGfZBERWdPcDJ1ZZZHaFMpa",
   trialDays: 7,
   features: [
-    "A new healing theme every month",
-    "Weekly journal prompts + accountability check-ins",
-    "Every community room, open to you from day one",
-    "Monthly live community sessions",
-    "Monthly virtual group gathering",
-    "Guided group reflection + intentional conversation",
-    "Guided challenges for building habits",
-    "The ReadHER Book Club",
-    "Integration activities + practice space",
+    "Every room, open to you from day one",
+    "A new healing theme every month, with scripture and questions to sit with",
+    "The Word + The Work, where we stay on one topic for a few weeks",
+    "Journal prompts and small practices to help you build new habits",
+    "HER Lounge, our open chat, for everyday talk and accountability check-ins",
+    "The ReadHER Room, with a book of the month and a reading plan",
+    "Monthly live sessions and a group gathering on Zoom",
+    "A Resource Library with worksheets, recordings and earlier topics",
     "Priority access to events",
   ],
   perfectFor: [
@@ -47,6 +46,21 @@ export const MEMBERSHIP = {
   cta: "Join the Circle",
 } as const;
 
+/**
+ * The rooms shown on the public OvercomeHER page. Names and order match the
+ * rooms members see, which are set up in supabase/community.sql.
+ */
+export const CIRCLE_ROOMS = [
+  { name: "Start Here", icon: "Heart", description: "Your first stop. Find out what the Circle is about and how to get around." },
+  { name: "Announcements", icon: "Megaphone", description: "News and Zoom calls. Add a call to your calendar right from the room." },
+  { name: "Resource Library", icon: "Library", description: "Worksheets, recordings and earlier topics, all in one place." },
+  { name: "ReadHER Room", icon: "BookOpen", description: "Our book of the month, with a reading plan and room to talk about it." },
+  { name: "Monthly Healing Theme", icon: "Sparkles", description: "What we're working on together this month, with scripture and questions to sit with." },
+  { name: "The Word + The Work", icon: "HandHeart", description: "Scripture and what's happening in the brain. We stay on one topic for a few weeks." },
+  { name: "HER Lounge", icon: "MessageCircle", description: "The open chat. Come in any time and talk." },
+] as const;
+
+/** Used by the first version of the member pages, which the community build replaces. */
 export const COMMUNITY_ROOMS = [
   {
     name: "Welcome Room",
