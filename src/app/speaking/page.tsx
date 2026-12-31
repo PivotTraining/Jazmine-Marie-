@@ -66,11 +66,11 @@ export default function SpeakingPage() {
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
           <div className="aspect-[4/5] rounded-lg overflow-hidden order-2 lg:order-1">
             <Image
-              src={IMAGES.speakingEvent5}
+              src={IMAGES.speakingEvent6}
               alt="Jazmine Marie speaking on stage"
-              width={600}
-              height={750}
-              className="w-full h-full object-cover"
+              width={800}
+              height={1000}
+              className="h-full w-full object-cover object-top"
             />
           </div>
           <div className="order-1 lg:order-2">
@@ -164,7 +164,7 @@ export default function SpeakingPage() {
             { src: IMAGES.speakingEvent2, alt: "Jazmine speaking in hot pink with women laughing", position: "center", tall: false },
             { src: IMAGES.speakingEvent4, alt: "Jazmine presenting Overcoming Shame to become an OvercomeHER", position: "center", tall: false },
             { src: IMAGES.jazmineSpeakerCta, alt: "Jazmine speaking in hot pink on stage", position: "center", tall: false },
-            { src: IMAGES.speakingEvent6, alt: "Jazmine speaking at PIVOT event with hand raised", position: "center", tall: true },
+            { src: IMAGES.speakingEvent5, alt: "Jazmine waving to the room from the stage", position: "center", tall: true },
           ].map((img) => (
             <div
               key={img.alt}

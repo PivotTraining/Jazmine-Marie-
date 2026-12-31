@@ -21,7 +21,7 @@ export default function HomePage() {
           <div className="lg:max-w-[36rem]">
             <p className="text-xl font-semibold text-pink-300 md:text-2xl">Hey sis, you belong here.</p>
             <h1 className="mt-3 text-[2.6rem] leading-[1.03] md:text-6xl lg:text-[4.25rem]">
-              Build more self-trust. Break healthier patterns. Live with more clarity.
+              Build more <span className="whitespace-nowrap">self-trust.</span> Break healthier patterns. Live with more clarity.
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-warm-200">
               I create honest, practical spaces for women navigating identity, guilt, boundaries, burnout, relationships, faith, and personal growth, through speaking, facilitated experiences, and the OvercomeHER Circle.

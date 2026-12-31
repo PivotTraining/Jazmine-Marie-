@@ -239,7 +239,7 @@ export function ChatRoom({ source, name, header, first, isAdmin, canSend = true 
                   <button type="button" onClick={() => setReplyTo(null)} aria-label="Stop replying" className="rounded-lg p-1.5 hover:bg-berry-50"><X className="h-4 w-4" /></button></p>
               )}
               <form onSubmit={(event) => { event.preventDefault(); void send(); }} className="flex items-end gap-2">
-                <textarea ref={input} value={draft} rows={1} maxLength={2000} aria-label={`Message ${name}`} placeholder={`Message ${name}`} className="field max-h-40 min-h-12 flex-1 [field-sizing:content]"
+                <textarea ref={input} value={draft} rows={1} maxLength={2000} aria-label={`Message ${name}`} placeholder={`Message ${name}`} className="field !resize-none max-h-40 min-h-12 flex-1 [field-sizing:content]"
                   onChange={(event) => setDraft(event.target.value)}
                   onKeyDown={(event) => {
                     // Enter sends on a computer. On a phone it makes a new line, like texting.

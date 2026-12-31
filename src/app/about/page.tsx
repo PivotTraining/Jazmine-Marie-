@@ -38,10 +38,10 @@ export default function AboutPage() {
             <AnimateOnScroll animation="fade-up">
               <div className="relative aspect-[4/5] overflow-hidden rounded-lg">
                 <Image
-                  src={IMAGES.speakingEvent6}
-                  alt="Jazmine Marie on stage with her hand raised"
+                  src={IMAGES.speakingEvent5}
+                  alt="Jazmine Marie waving to the room from the stage"
                   fill
-                  className="object-cover object-[50%_20%]"
+                  className="object-cover object-[50%_35%]"
                   sizes="(max-width: 1024px) 100vw, 50vw"
                   priority
                 />
