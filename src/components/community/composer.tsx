@@ -10,7 +10,7 @@ export function Composer({ room, me, prompt }: { room: string; me: Person; promp
   const [open, setOpen] = useState(false);
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="card flex w-full items-center gap-3 p-4 text-left text-berry-600 hover:shadow-[0_0_0_2px_var(--color-pink-400)]">
+      <button type="button" onClick={() => setOpen(true)} className="card flex w-full items-center gap-3 p-4 text-left text-berry-600 hover:shadow-[0_0_0_1px_var(--color-berry-900)]">
         <Avatar person={me} /><span className="font-medium">{prompt}</span>
       </button>
     );
@@ -19,10 +19,10 @@ export function Composer({ room, me, prompt }: { room: string; me: Person; promp
     <div className="card p-5 sm:p-6">
       <ActionForm action={addPost} submit="Post" clearOnSave onSaved={() => setOpen(false)}>
         <input type="hidden" name="room" value={room} />
-        <input name="title" maxLength={140} aria-label="Title" placeholder="Title (you can leave this out)" className="field mb-3 font-semibold" />
+        <input name="title" maxLength={140} aria-label="Title" placeholder="Title (you can leave this out)" className="field mb-3 font-medium" />
         <textarea name="body" required maxLength={10000} rows={5} autoFocus aria-label="Your post" placeholder={prompt} className="field" />
       </ActionForm>
-      <button type="button" onClick={() => setOpen(false)} className="mt-3 text-sm font-semibold text-berry-600 underline underline-offset-2">Never mind</button>
+      <button type="button" onClick={() => setOpen(false)} className="mt-3 text-sm font-medium text-berry-600 underline underline-offset-2">Never mind</button>
     </div>
   );
 }

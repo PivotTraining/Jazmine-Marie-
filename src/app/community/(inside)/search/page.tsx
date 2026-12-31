@@ -36,13 +36,13 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         {found && !groups.length && !found.posts.length && <Empty>Nothing found for &ldquo;{q}&rdquo;</Empty>}
         {groups.map((group) => (
           <section key={group.title}>
-            <h2 className="mb-2 text-xl font-bold">{group.title}</h2>
+            <h2 className="mb-2 text-xl font-semibold">{group.title}</h2>
             <ul className="card divide-y divide-berry-100 overflow-hidden">
-              {group.rows.map((row) => <li key={row.key}><Link href={row.href} className="flex min-h-14 items-center gap-3 px-5 py-3 font-semibold hover:bg-pink-50">{row.person && <Avatar person={row.person} size="sm" />}{row.text}</Link></li>)}
+              {group.rows.map((row) => <li key={row.key}><Link href={row.href} className="flex min-h-14 items-center gap-3 px-5 py-3 font-medium hover:bg-berry-50">{row.person && <Avatar person={row.person} size="sm" />}{row.text}</Link></li>)}
             </ul>
           </section>
         ))}
-        {found && found.posts.length > 0 && <section className="space-y-4"><h2 className="text-xl font-bold">Posts</h2>{found.posts.map((post) => <PostCard key={post.id} post={post} isAdmin={me.isAdmin} showRoom />)}</section>}
+        {found && found.posts.length > 0 && <section className="space-y-4"><h2 className="text-xl font-semibold">Posts</h2>{found.posts.map((post) => <PostCard key={post.id} post={post} isAdmin={me.isAdmin} showRoom />)}</section>}
       </Page>
     </>
   );

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, ArrowRight, Sparkles, BookOpen, Users, Mic } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Section } from "@/components/ui/section";
 import { Button } from "@/components/ui/button";
 import { AnimateOnScroll } from "@/components/ui/animate-on-scroll";
@@ -18,30 +18,30 @@ export default function AboutPage() {
     <>
       {/* Hero */}
       <section className="bg-warm-50">
-        <div className="mx-auto max-w-7xl px-6 py-20 md:py-28 lg:px-8">
+        <div className="mx-auto max-w-7xl px-6 py-14 md:py-24 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
             <AnimateOnScroll animation="fade-up">
               <div>
-                <p className="text-sm uppercase tracking-[0.25em] text-plum-400 font-[family-name:var(--font-body)] font-medium">
+                <p className="text-base font-medium text-warm-500">
                   My Story
                 </p>
-                <h1 className="mt-4 text-5xl md:text-6xl font-semibold text-warm-900 leading-tight">
+                <h1 className="mt-3 text-[2.8rem] leading-[1.03] text-warm-900 md:text-7xl">
                   I know what it feels like to{" "}
-                  <span className="italic text-blush-400">carry it all</span>
+                  carry it all
                 </h1>
-                <p className="mt-6 text-lg text-warm-500 leading-relaxed font-[family-name:var(--font-body)]">
+                <p className="mt-6 text-lg leading-relaxed text-warm-700 md:text-xl">
                   I&apos;m Jazmine Marie — a woman who had to learn the hard way that
                   being strong and being whole are not the same thing.
                 </p>
               </div>
             </AnimateOnScroll>
-            <AnimateOnScroll animation="fade-up" delay={200}>
-              <div className="relative aspect-[3/4] rounded-3xl overflow-hidden shadow-xl">
+            <AnimateOnScroll animation="fade-up">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-lg">
                 <Image
-                  src={IMAGES.jazmineAboutHero}
-                  alt="Jazmine Marie by the lake"
+                  src={IMAGES.speakingEvent6}
+                  alt="Jazmine Marie on stage with her hand raised"
                   fill
-                  className="object-cover"
+                  className="object-cover object-[50%_20%]"
                   sizes="(max-width: 1024px) 100vw, 50vw"
                   priority
                 />
@@ -55,10 +55,10 @@ export default function AboutPage() {
       <Section variant="default" size="lg">
         <AnimateOnScroll animation="fade-up">
           <div className="max-w-3xl mx-auto">
-            <h2 className="text-3xl md:text-4xl font-semibold text-warm-900 mb-8">
+            <h2 className="mb-8 text-3xl leading-[1.08] text-warm-900 md:text-5xl">
               Why I Created OvercomeHER
             </h2>
-            <div className="font-[family-name:var(--font-body)] text-warm-600 leading-relaxed text-lg space-y-6">
+            <div className=" text-lg leading-relaxed text-warm-800 space-y-6">
               <p>I created OvercomeHER because I am her.</p>
               <p>
                 The woman who looked strong on the outside&hellip;<br />
@@ -97,10 +97,10 @@ export default function AboutPage() {
             </div>
 
             <div className="mt-16 pt-16 border-t border-warm-200">
-              <h2 className="text-3xl md:text-4xl font-semibold text-warm-900 mb-8">
+              <h2 className="mb-8 text-3xl leading-[1.08] text-warm-900 md:text-5xl">
                 About Jazmine
               </h2>
-              <div className="font-[family-name:var(--font-body)] text-warm-600 leading-relaxed text-lg space-y-6">
+              <div className=" text-lg leading-relaxed text-warm-800 space-y-6">
                 <p>
                   Jazmine Marie Davis is an educator, mentor, and emotional wellness advocate who is deeply committed to helping women become more whole.
                 </p>
@@ -129,62 +129,55 @@ export default function AboutPage() {
       {/* Values */}
       <Section variant="warm" size="lg">
         <AnimateOnScroll animation="fade-up">
-          <div className="text-center mb-16">
-            <p className="text-sm uppercase tracking-[0.25em] text-plum-400 font-[family-name:var(--font-body)] font-medium">
+          <div className="mb-10">
+            <p className="text-base font-medium text-warm-500">
               What I Believe
             </p>
-            <h2 className="mt-4 text-4xl md:text-5xl font-semibold text-warm-900">
+            <h2 className="mt-3 text-4xl leading-[1.05] text-warm-900 md:text-5xl">
               The values that guide{" "}
-              <span className="italic text-blush-400">everything</span>
+              everything
             </h2>
           </div>
         </AnimateOnScroll>
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
           {[
             {
-              icon: Heart,
               title: "Healing Is the Work",
               description:
                 "Real growth requires going inward. I believe in doing the deep, honest, sometimes uncomfortable work of healing — not bypassing it with positivity.",
             },
             {
-              icon: Users,
               title: "Community Over Isolation",
               description:
                 "We weren't made to heal alone. The women around us become mirrors, anchors, and witnesses to our becoming. Sisterhood is sacred.",
             },
             {
-              icon: Sparkles,
               title: "Wholeness Changes Everything",
               description:
                 "When a woman becomes whole, it ripples — into her family, her purpose, her confidence, and her legacy. Wholeness isn't selfish. It's essential.",
             },
             {
-              icon: BookOpen,
               title: "Faith & Depth",
               description:
                 "My work is spiritually grounded and emotionally intelligent. I believe in both the power of prayer and the power of therapy. Both are holy.",
             },
             {
-              icon: Mic,
               title: "Honest Conversations",
               description:
                 "I don't do surface-level. I believe in saying the real thing, naming the hard thing, and making space for women to do the same.",
             },
             {
-              icon: Sparkles,
               title: "Beauty in Becoming",
               description:
                 "The journey matters as much as the destination. I celebrate where you are now while holding space for who you're becoming.",
             },
           ].map((value, index) => (
-            <AnimateOnScroll key={value.title} animation="fade-up" delay={index * 100}>
-              <div className="p-8 rounded-2xl bg-white hover:shadow-lg transition-all duration-300">
-                <value.icon className="h-8 w-8 text-blush-400" />
-                <h3 className="mt-4 text-xl font-semibold text-warm-800">
+            <AnimateOnScroll key={value.title} animation="fade-up">
+              <div className="border-t-2 border-warm-900 pt-5">
+                <h3 className="text-xl text-warm-900">
                   {value.title}
                 </h3>
-                <p className="mt-2 text-warm-500 font-[family-name:var(--font-body)] leading-relaxed">
+                <p className="mt-2 text-warm-700">
                   {value.description}
                 </p>
               </div>
@@ -197,7 +190,7 @@ export default function AboutPage() {
       <Section variant="default" size="md">
         <AnimateOnScroll animation="fade-up">
           <div className="grid md:grid-cols-2 gap-6">
-            <div className="aspect-[9/16] md:aspect-video rounded-2xl overflow-hidden shadow-md">
+            <div className="aspect-[9/16] md:aspect-video overflow-hidden rounded-lg">
               <iframe
                 src="https://www.youtube.com/embed/JKfwDnV_k90"
                 title="OvercomeHER — Jazmine Marie"
@@ -206,7 +199,7 @@ export default function AboutPage() {
                 className="w-full h-full"
               />
             </div>
-            <div className="aspect-video rounded-2xl overflow-hidden shadow-md">
+            <div className="aspect-video overflow-hidden rounded-lg">
               <iframe
                 src="https://www.youtube.com/embed/h-mw5Qb0Oyc"
                 title="OvercomeHER — Jazmine Marie"
@@ -222,15 +215,15 @@ export default function AboutPage() {
       {/* CTA */}
       <Section variant="warm" size="lg">
         <AnimateOnScroll animation="fade-up">
-          <div className="text-center">
-            <h2 className="text-4xl md:text-5xl font-semibold text-warm-900">
-              Ready to <span className="italic text-blush-400">connect</span>?
+          <div>
+            <h2 className="text-4xl leading-[1.05] text-warm-900 md:text-5xl">
+              Ready to connect?
             </h2>
-            <p className="mt-4 max-w-2xl mx-auto text-lg text-warm-500 font-[family-name:var(--font-body)]">
+            <p className="mt-4 max-w-2xl text-lg text-warm-700">
               Whether you want to join the OvercomeHER community or book me for
               your next event, I&apos;d love to hear from you.
             </p>
-            <div className="mt-8 flex flex-wrap justify-center gap-4">
+            <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/overcomeher">
                 <Button variant="primary" size="lg">
                   Join OvercomeHER <ArrowRight className="h-5 w-5" />

@@ -36,9 +36,9 @@ export default async function AdminHome() {
     <ul className="card divide-y divide-berry-100">
       {jobs.map((job) => (
         <li key={job.text}>
-          <Link href={job.href} className="flex min-h-14 items-center gap-4 px-5 py-3 hover:bg-pink-50">
+          <Link href={job.href} className="flex min-h-14 items-center gap-4 px-5 py-3 hover:bg-berry-50">
             {job.done ? <Check className="h-6 w-6 shrink-0 text-sage-500" aria-label="Done" /> : <Circle className="h-6 w-6 shrink-0 text-pink-500" aria-label="To do" />}
-            <span className={`flex-1 ${job.done ? "text-berry-700" : "font-bold"}`}>{job.text}</span>
+            <span className={`flex-1 ${job.done ? "text-berry-700" : "font-semibold"}`}>{job.text}</span>
             <ArrowRight className="h-5 w-5 shrink-0 text-berry-600" />
           </Link>
         </li>

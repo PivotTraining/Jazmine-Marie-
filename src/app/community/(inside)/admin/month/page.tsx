@@ -18,12 +18,12 @@ export default async function MonthPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Month">
-        {months.map((value) => <Link key={value} href={`/community/admin/month?month=${value}`} aria-current={value === month ? "page" : undefined} className={`btn btn-small ${value === month ? "btn-pink" : "btn-line"}`}>{monthLabel(value)}</Link>)}
+        {months.map((value) => <Link key={value} href={`/community/admin/month?month=${value}`} aria-current={value === month ? "page" : undefined} className={`btn btn-small ${value === month ? "btn-dark" : "btn-line"}`}>{monthLabel(value)}</Link>)}
       </div>
-      {month !== months[0] && <p className="font-semibold text-berry-700">Members won&apos;t see this until {monthLabel(month)} starts. Then it changes over by itself.</p>}
+      {month !== months[0] && <p className="font-medium text-berry-700">Members won&apos;t see this until {monthLabel(month)} starts. Then it changes over by itself.</p>}
 
       <section className="card p-5 sm:p-7">
-        <h2 className="mb-5 text-2xl font-bold">Healing theme</h2>
+        <h2 className="mb-5 text-2xl font-semibold">Healing theme</h2>
         <ActionForm key={`theme-${month}`} action={saveTheme} submit="Save theme">
           <input type="hidden" name="month" value={month} />
           <div className="space-y-5">
@@ -36,7 +36,7 @@ export default async function MonthPage({ searchParams }: { searchParams: Promis
       </section>
 
       <section className="card p-5 sm:p-7">
-        <h2 className="mb-5 text-2xl font-bold">Book of the month</h2>
+        <h2 className="mb-5 text-2xl font-semibold">Book of the month</h2>
         <ActionForm key={`book-${month}`} action={saveBook} submit="Save book">
           <input type="hidden" name="month" value={month} />
           <div className="space-y-5">

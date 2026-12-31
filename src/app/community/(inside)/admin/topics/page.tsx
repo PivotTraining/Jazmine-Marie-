@@ -17,8 +17,8 @@ export default async function TopicsPage() {
         <ul className="card divide-y divide-berry-100">
           {topics.map((topic) => (
             <li key={topic.id}>
-              <Link href={`/community/admin/topics/${topic.id}`} className="flex items-center gap-4 px-5 py-4 hover:bg-pink-50">
-                <span className="min-w-0 flex-1"><span className="block text-lg font-bold">{topic.title}</span>
+              <Link href={`/community/admin/topics/${topic.id}`} className="flex items-center gap-4 px-5 py-4 hover:bg-berry-50">
+                <span className="min-w-0 flex-1"><span className="block text-lg font-semibold">{topic.title}</span>
                   <span className="text-berry-700">{short(topic.startsOn)} to {short(topic.endsOn)}, {topic.parts.length} {topic.parts.length === 1 ? "part" : "parts"}, {!topic.published ? "hidden from members" : topic.startsOn > today ? "starts later" : topic.endsOn >= today ? "running now" : "finished"}</span></span>
                 <ArrowRight className="h-5 w-5 shrink-0" />
               </Link>
@@ -26,7 +26,7 @@ export default async function TopicsPage() {
           ))}
         </ul>
       )}
-      <section className="card p-5 sm:p-7"><h2 className="mb-5 text-2xl font-bold">New topic</h2><TopicForm starts={today} ends={addDays(today, 27)} /></section>
+      <section className="card p-5 sm:p-7"><h2 className="mb-5 text-2xl font-semibold">New topic</h2><TopicForm starts={today} ends={addDays(today, 27)} /></section>
     </>
   );
 }

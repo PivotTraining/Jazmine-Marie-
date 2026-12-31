@@ -30,7 +30,7 @@ export default async function ProfilePage() {
         </ActionForm>
       </section>
       <section className="card p-5 sm:p-7">
-        <h2 className="text-xl font-bold">Membership</h2>
+        <h2 className="text-xl font-semibold">Membership</h2>
         {membership ? (
           <>
             <p className="mt-2 text-berry-700">{MEMBERSHIP.name}, ${MEMBERSHIP.priceMonthly} a month.{until && (membership.status === "trialing" ? ` Your free trial runs until ${until}.` : ` Your next payment is ${until}.`)}</p>
@@ -38,8 +38,8 @@ export default async function ProfilePage() {
           </>
         ) : <p className="mt-2 text-berry-700">{me.isAdmin ? "You're an admin, so you don't need a membership to be here." : "Billing shows up here once Stripe is connected."}</p>}
       </section>
-      {hidden.length > 0 && <section className="card p-5 sm:p-7"><h2 className="text-xl font-bold">Members you&apos;ve hidden</h2><HiddenList people={hidden} /></section>}
-      <p><Link href="/community/bookmarks" className="font-bold text-pink-700 hover:underline">See your bookmarks</Link></p>
+      {hidden.length > 0 && <section className="card p-5 sm:p-7"><h2 className="text-xl font-semibold">Members you&apos;ve hidden</h2><HiddenList people={hidden} /></section>}
+      <p><Link href="/community/bookmarks" className="font-semibold text-pink-700 hover:underline">See your bookmarks</Link></p>
       <form action="/api/auth/signout" method="post"><button className="btn btn-line">Sign out</button></form>
     </Page>
     </>

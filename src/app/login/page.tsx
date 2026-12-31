@@ -5,7 +5,7 @@ export default function LoginPage() {
   return (
     <Suspense fallback={
       <div className="min-h-[80vh] flex items-center justify-center bg-warm-50">
-        <div className="text-warm-400 font-[family-name:var(--font-body)]">Loading...</div>
+        <div className="text-warm-500">Loading...</div>
       </div>
     }>
       <LoginForm />

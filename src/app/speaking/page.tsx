@@ -1,15 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import {
-  Mic,
-  Users,
-  Heart,
-  ArrowRight,
-  Sparkles,
-  Calendar,
-  MapPin,
-  CheckCircle2,
-} from "lucide-react";
+import { Check } from "lucide-react";
 import { Section } from "@/components/ui/section";
 import { AnimateOnScroll } from "@/components/ui/animate-on-scroll";
 import { SIGNATURE_TOPICS, IMAGES } from "@/lib/constants";
@@ -25,18 +16,17 @@ export default function SpeakingPage() {
   return (
     <>
       {/* Hero */}
-      <section className="relative bg-warm-800 overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(232,147,106,0.2),transparent_60%)]" />
-        <div className="relative mx-auto max-w-7xl px-6 py-20 md:py-28 lg:px-8">
-          <div className="max-w-3xl">
-            <p className="text-sm uppercase tracking-[0.25em] text-blush-300 font-[family-name:var(--font-body)] font-medium">
-              Speaking & Events
-            </p>
-            <h1 className="mt-4 text-5xl md:text-6xl font-semibold text-white leading-tight">
-              She doesn&apos;t just speak.{" "}
-              <span className="italic text-blush-300">She shifts the room.</span>
+      <section className="bg-warm-900 text-white">
+        <div className="mx-auto grid max-w-7xl lg:grid-cols-2 lg:items-center lg:gap-16 lg:px-8 lg:py-20">
+          <div className="relative aspect-[4/3] overflow-hidden lg:order-last lg:aspect-[5/6] lg:rounded-lg">
+            <Image src={IMAGES.speakingEvent3} alt="Jazmine Marie smiling on the mic" fill priority className="object-cover object-[55%_50%]" sizes="(max-width: 1024px) 100vw, 50vw" />
+          </div>
+          <div className="px-6 py-12 lg:p-0">
+            <p className="font-medium text-warm-300">Speaking &amp; Events</p>
+            <h1 className="mt-3 text-[2.6rem] leading-[1.03] md:text-6xl lg:text-[4.25rem]">
+              She doesn&apos;t just speak. She shifts the room.
             </h1>
-            <p className="mt-6 text-lg text-warm-300 leading-relaxed font-[family-name:var(--font-body)]">
+            <p className="mt-6 text-lg leading-relaxed text-warm-200">
               Jazmine Marie brings a rare combination of warmth, wisdom, and raw
               honesty to every stage she touches. Her talks aren&apos;t performances
               — they&apos;re invitations for women to exhale, feel seen, and leave
@@ -48,23 +38,22 @@ export default function SpeakingPage() {
 
       {/* Signature Topics */}
       <Section variant="default" size="lg">
-        <div className="text-center mb-16">
-          <p className="text-sm uppercase tracking-[0.25em] text-plum-400 font-[family-name:var(--font-body)] font-medium">
+        <div className="mb-10">
+          <p className="text-base font-medium text-warm-500">
             Signature Topics
           </p>
-          <h2 className="mt-4 text-4xl md:text-5xl font-semibold text-warm-900">
+          <h2 className="mt-3 text-4xl leading-[1.05] text-warm-900 md:text-5xl">
             What Jazmine speaks{" "}
-            <span className="italic text-blush-400">about</span>
+            about
           </h2>
         </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid border-t border-warm-200 md:grid-cols-2 md:gap-x-12">
           {SIGNATURE_TOPICS.map((topic) => (
             <div
               key={topic}
-              className="p-6 rounded-2xl bg-warm-50 border border-warm-100 hover:border-blush-200 hover:bg-blush-50 transition-all duration-300 flex items-center gap-3"
+              className="border-b border-warm-200 py-4"
             >
-              <Sparkles className="h-5 w-5 text-blush-400 flex-shrink-0" />
-              <span className="font-medium text-warm-700 font-[family-name:var(--font-body)]">
+              <span className="text-xl font-semibold tracking-[-0.015em] text-warm-900">
                 {topic}
               </span>
             </div>
@@ -75,7 +64,7 @@ export default function SpeakingPage() {
       {/* Speaker Bio */}
       <Section variant="warm" size="lg">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-          <div className="aspect-[4/5] rounded-3xl overflow-hidden shadow-xl order-2 lg:order-1">
+          <div className="aspect-[4/5] rounded-lg overflow-hidden order-2 lg:order-1">
             <Image
               src={IMAGES.speakingEvent5}
               alt="Jazmine Marie speaking on stage"
@@ -85,11 +74,11 @@ export default function SpeakingPage() {
             />
           </div>
           <div className="order-1 lg:order-2">
-            <h2 className="text-4xl md:text-5xl font-semibold text-warm-900 leading-tight">
+            <h2 className="text-4xl leading-[1.05] text-warm-900 md:text-5xl">
               More than a speaker —{" "}
-              <span className="italic text-blush-400">a catalyst</span>
+              a catalyst
             </h2>
-            <div className="mt-6 space-y-4 text-warm-500 leading-relaxed font-[family-name:var(--font-body)]">
+            <div className="mt-6 space-y-4 text-warm-700 leading-relaxed">
               <p>
                 Jazmine Marie is a host, speaker, and women&apos;s wellness voice
                 whose work lives at the intersection of faith, healing, and
@@ -117,10 +106,10 @@ export default function SpeakingPage() {
       <Section variant="default" size="lg">
         <div className="grid md:grid-cols-2 gap-12">
           <div>
-            <h2 className="text-3xl font-semibold text-warm-900">
-              Ideal <span className="italic text-blush-400">Audiences</span>
+            <h2 className="text-3xl text-warm-900">
+              Ideal Audiences
             </h2>
-            <ul className="mt-6 space-y-3">
+            <ul className="mt-5 divide-y divide-warm-200 border-y border-warm-200">
               {[
                 "Women's conferences & retreats",
                 "Church events & ministry gatherings",
@@ -132,19 +121,19 @@ export default function SpeakingPage() {
               ].map((item) => (
                 <li
                   key={item}
-                  className="flex items-center gap-3 text-warm-600 font-[family-name:var(--font-body)]"
+                  className="flex items-start gap-3 py-3 text-warm-800"
                 >
-                  <CheckCircle2 className="h-5 w-5 text-sage-400 flex-shrink-0" />
+                  <Check className="mt-1 h-5 w-5 flex-shrink-0 text-pink-600" />
                   {item}
                 </li>
               ))}
             </ul>
           </div>
           <div>
-            <h2 className="text-3xl font-semibold text-warm-900">
-              What You <span className="italic text-blush-400">Get</span>
+            <h2 className="text-3xl text-warm-900">
+              What You Get
             </h2>
-            <ul className="mt-6 space-y-3">
+            <ul className="mt-5 divide-y divide-warm-200 border-y border-warm-200">
               {[
                 "A keynote or breakout session tailored to your audience",
                 "Pre-event consultation call",
@@ -156,9 +145,9 @@ export default function SpeakingPage() {
               ].map((item) => (
                 <li
                   key={item}
-                  className="flex items-center gap-3 text-warm-600 font-[family-name:var(--font-body)]"
+                  className="flex items-start gap-3 py-3 text-warm-800"
                 >
-                  <Heart className="h-5 w-5 text-blush-400 flex-shrink-0" />
+                  <Check className="mt-1 h-5 w-5 flex-shrink-0 text-pink-600" />
                   {item}
                 </li>
               ))}
@@ -169,25 +158,24 @@ export default function SpeakingPage() {
 
       {/* Event Photos */}
       <Section variant="warm" size="md">
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5">
           {[
             { src: IMAGES.speakingEvent1, alt: "Jazmine hosting Valentine's event with heart balloons", position: "center", tall: false },
             { src: IMAGES.speakingEvent2, alt: "Jazmine speaking in hot pink with women laughing", position: "center", tall: false },
             { src: IMAGES.speakingEvent4, alt: "Jazmine presenting Overcoming Shame to become an OvercomeHER", position: "center", tall: false },
-            { src: IMAGES.speakingEvent3, alt: "Jazmine speaking with mic in white blouse", position: "center", tall: false },
             { src: IMAGES.jazmineSpeakerCta, alt: "Jazmine speaking in hot pink on stage", position: "center", tall: false },
             { src: IMAGES.speakingEvent6, alt: "Jazmine speaking at PIVOT event with hand raised", position: "center", tall: true },
           ].map((img) => (
             <div
               key={img.alt}
-              className={`rounded-2xl overflow-hidden ${img.tall ? "aspect-[3/4]" : "aspect-video"}`}
+              className={`overflow-hidden rounded-lg ${img.tall ? "col-span-2 aspect-[4/3] md:col-span-1 md:aspect-[3/2]" : "aspect-square md:aspect-[3/2]"}`}
             >
               <Image
                 src={img.src}
                 alt={img.alt}
                 width={600}
                 height={img.tall ? 800 : 340}
-                className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                className="w-full h-full object-cover"
               />
             </div>
           ))}
@@ -196,16 +184,16 @@ export default function SpeakingPage() {
 
       {/* Inquiry Form */}
       <Section variant="warm" size="lg">
-        <div className="max-w-2xl mx-auto">
-          <div className="text-center mb-12">
-            <p className="text-sm uppercase tracking-[0.25em] text-plum-400 font-[family-name:var(--font-body)] font-medium">
+        <div className="max-w-3xl">
+          <div className="mb-10">
+            <p className="text-base font-medium text-warm-500">
               Get In Touch
             </p>
-            <h2 className="mt-4 text-4xl md:text-5xl font-semibold text-warm-900">
+            <h2 className="mt-3 text-4xl leading-[1.05] text-warm-900 md:text-5xl">
               Book Jazmine for your{" "}
-              <span className="italic text-blush-400">event</span>
+              event
             </h2>
-            <p className="mt-4 text-warm-500 font-[family-name:var(--font-body)]">
+            <p className="mt-4 text-lg text-warm-700">
               Fill out the form below and we&apos;ll be in touch within 48 hours.
             </p>
           </div>

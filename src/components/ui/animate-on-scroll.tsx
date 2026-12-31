@@ -11,38 +11,15 @@ interface AnimateOnScrollProps {
   className?: string;
 }
 
-const animations = {
-  "fade-up": {
-    hidden: "opacity-0 translate-y-8",
-    visible: "opacity-100 translate-y-0",
-  },
-  "fade-in": {
-    hidden: "opacity-0",
-    visible: "opacity-100",
-  },
-  "slide-up": {
-    hidden: "opacity-0 translate-y-16",
-    visible: "opacity-100 translate-y-0",
-  },
-  "slide-left": {
-    hidden: "opacity-0 translate-x-16",
-    visible: "opacity-100 translate-x-0",
-  },
-  "slide-right": {
-    hidden: "opacity-0 -translate-x-16",
-    visible: "opacity-100 translate-x-0",
-  },
-  scale: {
-    hidden: "opacity-0 scale-95",
-    visible: "opacity-100 scale-100",
-  },
-};
+// Every kind of entrance is the same small, quick fade. Things don't slide or zoom in.
+const gentle = { hidden: "opacity-0 translate-y-3", visible: "opacity-100 translate-y-0" };
+const animations = { "fade-up": gentle, "fade-in": gentle, "slide-up": gentle, "slide-left": gentle, "slide-right": gentle, scale: gentle };
 
 export function AnimateOnScroll({
   children,
   animation = "fade-up",
   delay = 0,
-  duration = 600,
+  duration = 400,
   className = "",
 }: AnimateOnScrollProps) {
   const [ref, isInView] = useInView<HTMLDivElement>();

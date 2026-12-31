@@ -24,8 +24,8 @@ export default async function MembersPage() {
         {members.map((member) => (
           <li key={member.id} className="flex flex-wrap items-center gap-3 p-5">
             <Avatar person={member} />
-            <div className="min-w-48 flex-1"><p className="font-bold">{member.name}{member.me && " (you)"}</p><p className="break-all text-sm text-berry-700">{member.email}</p>
-              <p className="text-sm font-semibold text-berry-600">{standing(member)}. Joined {shortDate(member.joinedAt)}.</p>{member.blocked && member.blockedReason && <p className="text-sm">Why: {member.blockedReason}</p>}</div>
+            <div className="min-w-48 flex-1"><p className="font-semibold">{member.name}{member.me && " (you)"}</p><p className="break-all text-sm text-berry-700">{member.email}</p>
+              <p className="text-sm font-medium text-berry-600">{standing(member)}. Joined {shortDate(member.joinedAt)}.</p>{member.blocked && member.blockedReason && <p className="text-sm">Why: {member.blockedReason}</p>}</div>
             {!member.me && (
               <div className="flex w-full flex-wrap gap-2 sm:w-auto">
                 {member.blocked ? <UnblockButton id={member.id} /> : <><AdminToggle id={member.id} name={member.name} isAdmin={member.isAdmin} />{!member.isAdmin && <BlockBox id={member.id} name={member.name} />}</>}

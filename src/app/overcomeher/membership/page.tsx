@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Check, Heart, ShieldCheck } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { MembershipCard } from "@/components/membership-card";
 import { Section } from "@/components/ui/section";
 import { Button } from "@/components/ui/button";
@@ -15,18 +15,18 @@ export default function MembershipPage() {
   return (
     <>
       <section className="bg-warm-50">
-        <div className="mx-auto max-w-7xl px-6 pt-20 pb-12 md:pt-28 md:pb-16 text-center">
-          <p className="text-sm uppercase tracking-[0.25em] text-plum-400 font-medium">OvercomeHER Circle Membership</p>
-          <h1 className="mt-4 text-5xl md:text-6xl font-semibold text-warm-900">
-            One circle, and there&apos;s a <span className="italic text-blush-400">seat for you</span>
+        <div className="mx-auto max-w-7xl px-6 pt-14 pb-10 md:pt-24 md:pb-14 lg:px-8">
+          <p className="text-base font-medium text-warm-500">OvercomeHER Circle Membership</p>
+          <h1 className="mt-3 max-w-4xl text-[2.6rem] leading-[1.03] text-warm-900 md:text-6xl">
+            One circle, and there&apos;s a seat for you
           </h1>
-          <p className="mt-6 max-w-2xl mx-auto text-lg text-warm-700">
+          <p className="mt-6 max-w-2xl text-lg text-warm-700">
             Every woman in here has the same membership and the same access. Come as you are, and take your first {MEMBERSHIP.trialDays} days to see how it feels.
           </p>
         </div>
       </section>
 
-      <section className="bg-warm-50 px-6 pb-20 md:pb-28">
+      <section className="bg-warm-50 px-6 pb-18 md:pb-28 lg:px-8">
         <MembershipCard
           action={
             <Link href="/overcomeher/join" className="block">
@@ -39,14 +39,14 @@ export default function MembershipPage() {
       </section>
 
       <Section variant="default" size="lg">
-        <div className="max-w-3xl mx-auto">
-          <h2 className="text-center text-4xl md:text-5xl font-semibold text-warm-900">
-            The Circle is for you <span className="italic text-blush-400">if</span>
+        <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+          <h2 className="text-4xl leading-[1.05] text-warm-900 md:text-5xl">
+            The Circle is for you if
           </h2>
-          <ul className="mt-10 space-y-5">
+          <ul className="divide-y divide-warm-200 border-y border-warm-200">
             {MEMBERSHIP.perfectFor.map((item) => (
-              <li key={item} className="flex items-start gap-4 text-lg text-warm-800">
-                <Heart className="h-6 w-6 flex-shrink-0 mt-0.5 text-blush-400" />
+              <li key={item} className="flex items-start gap-3 py-4 text-lg text-warm-800">
+                <Check className="mt-1 h-5 w-5 flex-shrink-0 text-pink-600" />
                 {item}
               </li>
             ))}
@@ -55,27 +55,24 @@ export default function MembershipPage() {
       </Section>
 
       <Section variant="warm" size="lg">
-        <div className="max-w-3xl mx-auto">
-          <div className="text-center">
-            <ShieldCheck className="h-12 w-12 text-sage-500 mx-auto" />
-            <h2 className="mt-4 text-3xl md:text-4xl font-semibold text-warm-900">Try the Circle for {MEMBERSHIP.trialDays} days before you&apos;re charged</h2>
+        <div className="max-w-3xl">
+          <div>
+            <h2 className="text-3xl leading-[1.08] text-warm-900 md:text-4xl">Try the Circle for {MEMBERSHIP.trialDays} days before you&apos;re charged</h2>
             <p className="mt-4 text-warm-700">
               Stripe securely collects your payment method when you start. If you cancel before the trial ends, you pay nothing. After the trial, your membership renews at ${MEMBERSHIP.priceMonthly} each month until you cancel.
             </p>
           </div>
-          <div className="mt-10 grid sm:grid-cols-2 gap-4 text-sm text-warm-800">
-            <div className="p-5 rounded-2xl bg-white border border-warm-100">
-              <Heart className="h-5 w-5 text-blush-400" />
-              <p className="mt-2 font-semibold text-warm-800">Cancel anytime</p>
+          <div className="mt-10 grid gap-8 sm:grid-cols-2 text-warm-800">
+            <div className="border-t-2 border-warm-900 pt-4">
+              <p className="text-lg font-semibold text-warm-900">Cancel anytime</p>
               <p className="mt-1">There&apos;s no long-term contract. Cancelling stops future renewals.</p>
             </div>
-            <div className="p-5 rounded-2xl bg-white border border-warm-100">
-              <Check className="h-5 w-5 text-sage-500" />
-              <p className="mt-2 font-semibold text-warm-800">Clear billing</p>
+            <div className="border-t-2 border-warm-900 pt-4">
+              <p className="text-lg font-semibold text-warm-900">Clear billing</p>
               <p className="mt-1">You&apos;ll see the price again at Stripe checkout before you confirm.</p>
             </div>
           </div>
-          <p className="mt-8 text-center text-sm text-warm-700">
+          <p className="mt-8 text-warm-600">
             Billing and cancellation details are in the <Link href="/membership-terms" className="underline">Membership Terms</Link>.
           </p>
         </div>

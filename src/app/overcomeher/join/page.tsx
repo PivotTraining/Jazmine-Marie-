@@ -27,10 +27,10 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
   const notice = checkout ? notices[checkout] : undefined;
 
   return (
-    <Section variant="warm" size="lg">
-      <div className="max-w-2xl mx-auto text-center">
-        <h1 className="text-4xl md:text-5xl font-semibold text-warm-900">
-          Take your seat in <span className="italic text-blush-400">the circle</span>
+    <Section variant="primary" size="lg">
+      <div className="max-w-3xl">
+        <h1 className="text-[2.6rem] leading-[1.03] text-warm-900 md:text-6xl">
+          Take your seat in the circle
         </h1>
         <p className="mt-4 text-lg text-warm-700">
           {user
@@ -38,7 +38,7 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
             : "First create your account or sign in, so we know whose seat it is. Then you'll go to checkout."}
         </p>
         {notice && (
-          <p role="status" className="mt-6 p-4 rounded-xl bg-white border border-blush-200 text-warm-700">{notice}</p>
+          <p role="status" className="mt-6 border-l-2 border-pink-600 pl-4 text-warm-800">{notice}</p>
         )}
       </div>
 
@@ -47,13 +47,13 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
           action={
             user ? (
               <form action="/api/checkout" method="post">
-                <Button type="submit" variant="warm" size="lg" className="w-full">
+                <Button type="submit" variant="primary" size="lg" className="w-full">
                   Start my free trial <ArrowRight className="h-5 w-5" />
                 </Button>
               </form>
             ) : (
               <Link href={`/login?mode=signup&redirect=${encodeURIComponent("/overcomeher/join")}`} className="block">
-                <Button variant="warm" size="lg" className="w-full">
+                <Button variant="primary" size="lg" className="w-full">
                   Create my account <ArrowRight className="h-5 w-5" />
                 </Button>
               </Link>
@@ -62,7 +62,7 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
         />
       </div>
 
-      <div className="mt-8 text-center text-sm text-warm-700 space-y-2">
+      <div className="mt-8 space-y-3 text-warm-700">
         {!user && (
           <p>
             Already have an account? <Link href={`/login?redirect=${encodeURIComponent("/overcomeher/join")}`} className="underline">Sign in</Link>

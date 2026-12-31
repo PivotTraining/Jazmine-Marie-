@@ -8,14 +8,14 @@ interface SectionProps extends HTMLAttributes<HTMLElement> {
 const bgStyles = {
   default: "bg-white",
   warm: "bg-warm-50",
-  cream: "bg-warm-100",
-  dark: "bg-warm-800 text-white",
+  cream: "bg-warm-50",
+  dark: "bg-warm-900 text-white",
 };
 
 const sizeStyles = {
   sm: "py-12 md:py-16",
   md: "py-16 md:py-24",
-  lg: "py-24 md:py-32",
+  lg: "py-18 md:py-28",
   full: "py-0",
 };
 

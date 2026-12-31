@@ -15,7 +15,7 @@ export default async function EventsPage() {
     <PageBar title="Events" note="Every Zoom call, with a button to put it on your calendar.">{me.isAdmin && <Link href="/community/admin/calls" className="btn btn-pink">Add a call</Link>}</PageBar>
     <Page>
       {upcoming.length ? upcoming.map((event) => <EventCard key={event.id} event={event} />) : <Empty>Nothing on the calendar yet. New calls show up in Announcements too.</Empty>}
-      {past.length > 0 && <><h2 className="pt-6 text-2xl font-bold">Past calls</h2>{past.map((event) => <EventCard key={event.id} event={event} />)}</>}
+      {past.length > 0 && <><h2 className="pt-6 text-2xl font-semibold">Past calls</h2>{past.map((event) => <EventCard key={event.id} event={event} />)}</>}
     </Page>
     </>
   );

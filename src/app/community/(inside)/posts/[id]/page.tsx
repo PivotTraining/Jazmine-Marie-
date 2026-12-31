@@ -23,10 +23,10 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
 
   return (
     <Page>
-      <Link href={`/community/rooms/${post.room.slug}`} className="inline-flex items-center gap-2 font-bold text-pink-700 hover:underline"><ArrowLeft className="h-5 w-5" />{post.room.emoji} {post.room.name}</Link>
+      <Link href={`/community/rooms/${post.room.slug}`} className="inline-flex items-center gap-2 font-semibold text-pink-700 hover:underline"><ArrowLeft className="h-5 w-5" />{post.room.name}</Link>
       <PostCard post={post} isAdmin={me.isAdmin} full />
       <section className="card space-y-6 p-5 sm:p-6">
-        <h2 className="text-xl font-bold">{post.commentList.length === 0 ? "No comments yet" : post.commentList.length === 1 ? "1 comment" : `${post.commentList.length} comments`}</h2>
+        <h2 className="text-xl font-semibold">{post.commentList.length === 0 ? "No comments yet" : post.commentList.length === 1 ? "1 comment" : `${post.commentList.length} comments`}</h2>
         {post.commentList.map((comment) => (
           <div key={comment.id} className="flex gap-3">
             <Avatar person={comment.author} />

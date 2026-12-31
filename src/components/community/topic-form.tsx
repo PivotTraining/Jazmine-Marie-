@@ -29,11 +29,11 @@ export function PartForm({ topicId, part, opens }: { topicId: number; part?: Top
           <Field label="Title" name="title" defaultValue={part?.title} required maxLength={140} />
           <Field label="Opens on" name="opens" type="date" defaultValue={part?.opensOn ?? opens} required />
         </div>
-        <p className="display pt-2 text-2xl text-pink-600">The Word</p>
+        <p className="border-t border-berry-200 pt-5 text-xl font-semibold">The Word</p>
         <Field label="Scripture reference" name="ref" defaultValue={part?.scriptureRef} maxLength={120} placeholder="Psalm 62:8 (World English Bible)" />
         <Area label="Scripture" name="scripture" defaultValue={part?.scriptureText} maxLength={3000} rows={3} />
         <Area label="The theology" name="word" defaultValue={part?.theWord} maxLength={12000} rows={9} />
-        <p className="display pt-2 text-2xl text-pink-600">The Work</p>
+        <p className="border-t border-berry-200 pt-5 text-xl font-semibold">The Work</p>
         <Area label="What's happening in the brain" name="work" defaultValue={part?.theWork} maxLength={12000} rows={9} hint="Say what a study found and how big it was. Put the study under Where this comes from." />
         <Area label="Practice this week" name="practice" defaultValue={part?.practice} maxLength={4000} rows={3} />
         <Area label="Journal question" name="journal" defaultValue={part?.journal} maxLength={2000} rows={2} />

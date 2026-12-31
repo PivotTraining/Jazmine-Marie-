@@ -17,10 +17,10 @@ const TABS = [
 export function AdminTabs() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Run the community" className="flex flex-wrap gap-2">
+    <nav aria-label="Run the community" className="-mx-4 flex gap-6 overflow-x-auto border-b border-berry-200 px-4 sm:mx-0 sm:flex-wrap sm:gap-x-7 sm:px-0">
       {TABS.map(([href, label]) => {
         const active = href === "/community/admin" ? pathname === href : pathname.startsWith(href);
-        return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`btn btn-small ${active ? "btn-dark" : "btn-line"}`}>{label}</Link>;
+        return <Link key={href} href={href} aria-current={active ? "page" : undefined} className="tab shrink-0">{label}</Link>;
       })}
     </nav>
   );

@@ -36,11 +36,11 @@ export function BlockBox({ id, name }: { id: string; name: string }) {
   const [removeAll, setRemoveAll] = useState(false);
   if (!open) return <button type="button" onClick={() => setOpen(true)} className="btn btn-line btn-small">Block</button>;
   return (
-    <div className="w-full rounded-2xl bg-pink-50 p-4">
-      <p className="font-bold">Block {name}?</p>
+    <div className="w-full rounded-lg bg-berry-50 p-4">
+      <p className="font-semibold">Block {name}?</p>
       <p className="mt-1 text-sm text-berry-700">She won&apos;t be able to open the community. This doesn&apos;t stop her payments, so cancel her subscription in Stripe too.</p>
       <label className="mt-3 block"><span className="label">Why (only admins see this)</span><input value={reason} onChange={(event) => setReason(event.target.value)} maxLength={500} className="field" /></label>
-      <label className="mt-2 flex min-h-11 items-center gap-3 font-semibold"><input type="checkbox" checked={removeAll} onChange={(event) => setRemoveAll(event.target.checked)} className="h-5 w-5 accent-pink-600" />Take down everything she posted too</label>
+      <label className="mt-2 flex min-h-11 items-center gap-3 font-medium"><input type="checkbox" checked={removeAll} onChange={(event) => setRemoveAll(event.target.checked)} className="h-5 w-5 accent-pink-600" />Take down everything she posted too</label>
       <div className="mt-3 flex flex-wrap gap-2">
         <ActionButton work={() => blockMember(id, reason, removeAll)} className="btn btn-pink btn-small" onDone={(result) => result.ok && setOpen(false)}>Block her</ActionButton>
         <button type="button" onClick={() => setOpen(false)} className="btn btn-line btn-small">Never mind</button>

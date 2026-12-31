@@ -183,7 +183,7 @@ export function ChatRoom({ source, name, header, first, isAdmin, canSend = true 
         <div ref={list} onScroll={onScroll} className="h-full overflow-y-auto overscroll-contain px-3 py-4 sm:px-6" role="log" aria-label={isRoom ? `Messages in ${name}` : `Messages with ${name}`}>
           <div className="mx-auto flex min-h-full max-w-3xl flex-col justify-end">
             {more && <button type="button" onClick={loadOlder} className="btn btn-line btn-small mx-auto mb-4">Show older messages</button>}
-            {messages.length === 0 && <p className="py-16 text-center text-lg font-semibold text-berry-700">{isRoom ? "Nobody has said anything yet. Say hey." : "Just the two of you in here."}</p>}
+            {messages.length === 0 && <p className="py-16 text-center text-lg font-medium text-berry-700">{isRoom ? "Nobody has said anything yet. Say hey." : "Just the two of you in here."}</p>}
             {messages.map((message) => {
               const day = ready ? dayOf(message.createdAt) : "";
               const newDay = ready && day !== lastDay;
@@ -193,25 +193,29 @@ export function ChatRoom({ source, name, header, first, isAdmin, canSend = true 
               lastMessage = message;
               return (
                 <Fragment key={message.id}>
-                  {newDay && <p className="my-4 text-center text-sm font-bold text-berry-600">{day}</p>}
-                  <div className={`group flex gap-3 rounded-2xl px-2 hover:bg-pink-50 ${together ? "py-0.5" : "mt-2 py-1.5"}`}>
-                    <div className="w-11 shrink-0">{!together && <Avatar person={message.author} />}</div>
-                    <div className="min-w-0 flex-1">
-                      {!together && <p className="flex flex-wrap items-baseline gap-x-2"><Name person={message.author} /><span className="text-xs text-berry-600">{ready ? clock(message.createdAt) : ""}</span></p>}
+                  {newDay && <p className="my-4 text-center text-sm text-berry-500">{day}</p>}
+                  <div className={`group grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3 rounded-lg px-2 lg:grid-cols-[2.5rem_minmax(0,1fr)_auto] lg:hover:bg-berry-50 ${together ? "py-0.5" : "mt-3 pt-1.5 lg:mt-2 lg:pb-1.5"}`}>
+                    <div>{!together && <Avatar person={message.author} />}</div>
+                    <div className="min-w-0">
+                      {!together && <p className="flex flex-wrap items-baseline gap-x-2"><Name person={message.author} /><span className="text-[0.8rem] text-berry-500">{ready ? clock(message.createdAt) : ""}</span></p>}
                       {message.replyTo && (
-                        <p className="mb-1 mt-0.5 line-clamp-2 border-l-4 border-pink-300 pl-2 text-sm text-berry-600"><span className="font-bold">{message.replyTo.name}</span> {message.replyTo.body}</p>
+                        <p className="mb-1 mt-0.5 line-clamp-2 border-l-2 border-berry-300 pl-2.5 text-sm text-berry-600"><span className="font-semibold">{message.replyTo.name}</span> {message.replyTo.body}</p>
                       )}
                       <RichText text={message.body} className="leading-relaxed text-berry-900" />
                       {message.hearts > 0 && (
-                        <button type="button" onClick={() => heart(message)} aria-pressed={message.hearted} aria-label={`${message.hearts} hearts`} className={`mt-1 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${message.hearted ? "bg-pink-100 text-pink-700" : "bg-berry-50 text-berry-700"}`}>
-                          <Heart className={`h-3.5 w-3.5 ${message.hearted ? "fill-pink-500 text-pink-500" : ""}`} />{message.hearts}
+                        <button type="button" onClick={() => heart(message)} aria-pressed={message.hearted} aria-label={`${message.hearts} hearts`} className={`mt-1 hidden items-center gap-1.5 py-1 text-sm lg:inline-flex ${message.hearted ? "text-pink-600" : "text-berry-600"}`}>
+                          <Heart className={`h-3.5 w-3.5 ${message.hearted ? "fill-pink-600 text-pink-600" : ""}`} />{message.hearts}
                         </button>
                       )}
                     </div>
-                    <div className="flex shrink-0 items-start opacity-100 lg:opacity-0 lg:group-focus-within:opacity-100 lg:group-hover:opacity-100">
-                      {isRoom && <button type="button" onClick={() => heart(message)} aria-label="Heart this message" className="flex h-9 w-9 items-center justify-center rounded-full text-berry-600 hover:bg-white"><Heart className="h-4.5 w-4.5" /></button>}
-                      <button type="button" onClick={() => { setReplyTo(message); input.current?.focus(); }} aria-label={`Reply to ${message.author.name}`} className="flex h-9 w-9 items-center justify-center rounded-full text-berry-600 hover:bg-white"><CornerUpLeft className="h-4.5 w-4.5" /></button>
-                      <ItemMenu kind={isRoom ? "message" : "dm"} id={message.id} author={message.author} mine={message.mine} isAdmin={isAdmin} onChanged={reload} />
+                    <div className="col-start-2 -ml-3 flex items-start lg:col-start-3 lg:row-start-1 lg:ml-0 lg:opacity-0 lg:group-focus-within:opacity-100 lg:group-hover:opacity-100">
+                      {isRoom && (
+                        <button type="button" onClick={() => heart(message)} aria-pressed={message.hearted} aria-label={message.hearts ? `Heart this message, ${message.hearts} so far` : "Heart this message"} className={`flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg text-sm hover:bg-white lg:h-9 lg:min-w-9 ${message.hearted ? "text-pink-600" : "text-berry-500"}`}>
+                          <Heart strokeWidth={1.75} className={`h-4.5 w-4.5 ${message.hearted ? "fill-pink-600" : ""}`} />{message.hearts > 0 && <span className="lg:hidden">{message.hearts}</span>}
+                        </button>
+                      )}
+                      <button type="button" onClick={() => { setReplyTo(message); input.current?.focus(); }} aria-label={`Reply to ${message.author.name}`} className="flex h-11 w-11 lg:h-9 lg:w-9 items-center justify-center rounded-lg text-berry-500 hover:bg-white"><CornerUpLeft strokeWidth={1.75} className="h-4.5 w-4.5" /></button>
+                      <div className="ml-auto lg:ml-0"><ItemMenu kind={isRoom ? "message" : "dm"} id={message.id} author={message.author} mine={message.mine} isAdmin={isAdmin} onChanged={reload} /></div>
                     </div>
                   </div>
                 </Fragment>
@@ -222,17 +226,17 @@ export function ChatRoom({ source, name, header, first, isAdmin, canSend = true 
         {below && <button type="button" onClick={() => { toBottom(); setBelow(false); }} className="btn btn-dark btn-small absolute bottom-3 left-1/2 -translate-x-1/2"><ArrowDown className="h-4 w-4" />New messages</button>}
       </div>
 
-      <div className="shrink-0 border-t border-berry-100 px-3 py-3 sm:px-6">
+      <div className="shrink-0 border-t border-berry-200 px-3 py-3 sm:px-6">
         <div className="mx-auto max-w-3xl">
           {!canSend ? (
-            <p className="py-2 font-semibold">She isn&apos;t taking messages right now.</p>
+            <p className="py-2 font-medium">She isn&apos;t taking messages right now.</p>
           ) : closed ? (
-            <p className="py-2 font-semibold">This chat is closed to you right now. <a href="/community" className="text-pink-700 underline underline-offset-2">See why</a></p>
+            <p className="py-2 font-medium">This chat is closed to you right now. <a href="/community" className="text-pink-700 underline underline-offset-2">See why</a></p>
           ) : (
             <>
               {replyTo && (
                 <p className="mb-2 flex items-center gap-2 text-sm text-berry-700"><span className="min-w-0 flex-1 truncate">Replying to <b>{replyTo.author.name}</b>: {replyTo.body}</span>
-                  <button type="button" onClick={() => setReplyTo(null)} aria-label="Stop replying" className="rounded-full p-1.5 hover:bg-pink-50"><X className="h-4 w-4" /></button></p>
+                  <button type="button" onClick={() => setReplyTo(null)} aria-label="Stop replying" className="rounded-lg p-1.5 hover:bg-berry-50"><X className="h-4 w-4" /></button></p>
               )}
               <form onSubmit={(event) => { event.preventDefault(); void send(); }} className="flex items-end gap-2">
                 <textarea ref={input} value={draft} rows={1} maxLength={2000} aria-label={`Message ${name}`} placeholder={`Message ${name}`} className="field max-h-40 min-h-12 flex-1 [field-sizing:content]"
@@ -241,9 +245,9 @@ export function ChatRoom({ source, name, header, first, isAdmin, canSend = true 
                     // Enter sends on a computer. On a phone it makes a new line, like texting.
                     if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing && window.matchMedia("(pointer: fine)").matches) { event.preventDefault(); void send(); }
                   }} />
-                <button type="submit" disabled={sending || !draft.trim()} aria-label="Send" className="btn btn-pink h-12 w-12 !p-0"><Send className="h-5 w-5" /></button>
+                <button type="submit" disabled={sending || !draft.trim()} aria-label="Send" className="btn btn-pink h-12 w-12 shrink-0 !p-0"><Send className="h-5 w-5" /></button>
               </form>
-              <p role="status" className={`text-sm font-semibold text-pink-700 ${notice ? "mt-2" : ""}`}>{notice}</p>
+              <p role="status" className={`text-sm font-medium text-pink-700 ${notice ? "mt-2" : ""}`}>{notice}</p>
             </>
           )}
         </div>

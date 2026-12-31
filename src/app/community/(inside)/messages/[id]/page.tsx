@@ -29,8 +29,8 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
       <ChatRoom key={id} source={{ thread: Number(id) }} name={name} first={chat} isAdmin={me.isAdmin} canSend={chat.canMessage}
         header={
           <header className="flex min-h-20 shrink-0 items-center gap-3 border-b border-berry-100 px-4 sm:px-8">
-            <Link href="/community/messages" aria-label="All messages" className="-ml-2 flex h-11 w-11 items-center justify-center rounded-full hover:bg-pink-50"><ArrowLeft className="h-5 w-5" /></Link>
-            {chat.person ? <><Avatar person={chat.person} /><h1 className="text-xl"><Name person={chat.person} /></h1></> : <h1 className="text-xl font-bold">{name}</h1>}
+            <Link href="/community/messages" aria-label="All messages" className="-ml-2 flex h-11 w-11 items-center justify-center rounded-lg hover:bg-berry-50"><ArrowLeft className="h-5 w-5" /></Link>
+            {chat.person ? <><Avatar person={chat.person} /><h1 className="text-xl"><Name person={chat.person} /></h1></> : <h1 className="text-xl font-semibold">{name}</h1>}
           </header>
         } />
     </>

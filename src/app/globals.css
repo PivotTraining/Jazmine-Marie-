@@ -1,83 +1,36 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* ========== NEW COLOR SYSTEM — Hot Pink + Berry + Champagne ========== */
+  /*
+   * One look for the public site and the members' community: ink, white and one hot pink.
+   * Pink is for what you can press and what is new. Everything else stays ink, gray or white.
+   * The class names are older than the colors, so cream, warm, berry and plum are all the same grays.
+   */
+  --color-background: #FFFFFF;
+  --color-foreground: #181413;
 
-  /* Background & neutrals — warm champagne/cream base */
-  --color-background: #FDF8F5;
-  --color-foreground: #2D1F2D;
+  --color-cream-50: #F7F6F5;
+  --color-cream-100: #EDEAE9;
+  --color-cream-200: #DDD8D6;
+  --color-cream-300: #C6BFBC;
+  --color-cream-400: #9A928F;
+  --color-cream-500: #6B6361;
+  --color-cream-600: #5B5452;
+  --color-cream-700: #453F3D;
+  --color-cream-800: #231E1D;
+  --color-cream-900: #181413;
 
-  /* Cream/Champagne neutrals (warm base tones) */
-  --color-cream-50: #FFFBF8;
-  --color-cream-100: #FDF5EF;
-  --color-cream-200: #F7EADF;
-  --color-cream-300: #EDDCCF;
-  --color-cream-400: #D8C4B4;
-  --color-cream-500: #BFA898;
-  --color-cream-600: #9A8474;
-  --color-cream-700: #756158;
-  --color-cream-800: #504240;
-  --color-cream-900: #2D1F2D;
+  --color-berry-50: #F7F6F5;
+  --color-berry-100: #EDEAE9;
+  --color-berry-200: #DDD8D6;
+  --color-berry-300: #C6BFBC;
+  --color-berry-400: #9A928F;
+  --color-berry-500: #6B6361;
+  --color-berry-600: #5B5452;
+  --color-berry-700: #453F3D;
+  --color-berry-800: #231E1D;
+  --color-berry-900: #181413;
 
-  /* Hot Pink — PRIMARY (matches #E91E8C logo) */
-  --color-pink-50: #FFF0F7;
-  --color-pink-100: #FFE0EF;
-  --color-pink-200: #FFC2DF;
-  --color-pink-300: #FF8DC3;
-  --color-pink-400: #F553A5;
-  --color-pink-500: #E91E8C;
-  --color-pink-600: #CC0E74;
-  --color-pink-700: #A80B5E;
-  --color-pink-800: #7E0A48;
-  --color-pink-900: #530833;
-
-  /* Berry/Plum — DARK ACCENT (for headers, dark sections) */
-  --color-berry-50: #FAF0F6;
-  --color-berry-100: #F3DDE9;
-  --color-berry-200: #E5B8D3;
-  --color-berry-300: #C98AB5;
-  --color-berry-400: #A85E93;
-  --color-berry-500: #8A3D75;
-  --color-berry-600: #6E2D5D;
-  --color-berry-700: #54224A;
-  --color-berry-800: #3D1938;
-  --color-berry-900: #2A1128;
-
-  /* Soft Rose — SECONDARY (soft feminine accent) */
-  --color-rose-50: #FFF5F5;
-  --color-rose-100: #FFE8E8;
-  --color-rose-200: #FFD0D0;
-  --color-rose-300: #FFB0B0;
-  --color-rose-400: #F08080;
-  --color-rose-500: #DC6B6B;
-  --color-rose-600: #B84D4D;
-
-  /* Lavender — TERTIARY (spiritual/calm accent) */
-  --color-lav-50: #F8F4FC;
-  --color-lav-100: #EEDFFA;
-  --color-lav-200: #DFC4F5;
-  --color-lav-300: #C79CEB;
-  --color-lav-400: #A97DD6;
-  --color-lav-500: #8B5FBA;
-  --color-lav-600: #6D4499;
-
-  /* Sage — ACCENT (grounding/nature) */
-  --color-sage-50: #F4F6F3;
-  --color-sage-100: #E5EAE2;
-  --color-sage-200: #C9D4C4;
-  --color-sage-300: #A3B49C;
-  --color-sage-400: #7D9474;
-  --color-sage-500: #5E7656;
-
-  /* Gold — HIGHLIGHT */
-  --color-gold-50: #FFFCF0;
-  --color-gold-100: #FFF5CC;
-  --color-gold-200: #FFE999;
-  --color-gold-300: #FFD966;
-  --color-gold-400: #E8B930;
-  --color-gold-500: #C49A1A;
-
-  /* Warm legacy aliases (so existing warm-* classes still work) */
   --color-warm-50: var(--color-cream-50);
   --color-warm-100: var(--color-cream-100);
   --color-warm-200: var(--color-cream-200);
@@ -89,7 +42,25 @@
   --color-warm-800: var(--color-cream-800);
   --color-warm-900: var(--color-cream-900);
 
-  /* Blush aliases → now point to pink */
+  --color-plum-50: var(--color-berry-50);
+  --color-plum-100: var(--color-berry-100);
+  --color-plum-200: var(--color-berry-200);
+  --color-plum-300: var(--color-berry-300);
+  --color-plum-400: var(--color-berry-600);
+  --color-plum-500: var(--color-berry-700);
+
+  /* Hot pink. White words on 500 and darker pass the 4.5 to 1 contrast rule. */
+  --color-pink-50: #FCF2F7;
+  --color-pink-100: #F9E1ED;
+  --color-pink-200: #F2BCD6;
+  --color-pink-300: #F08DBD;
+  --color-pink-400: #E04A95;
+  --color-pink-500: #CF1077;
+  --color-pink-600: #C00D6D;
+  --color-pink-700: #9A0A57;
+  --color-pink-800: #6F0940;
+  --color-pink-900: #45062A;
+
   --color-blush-50: var(--color-pink-50);
   --color-blush-100: var(--color-pink-100);
   --color-blush-200: var(--color-pink-200);
@@ -97,22 +68,29 @@
   --color-blush-400: var(--color-pink-500);
   --color-blush-500: var(--color-pink-600);
 
-  /* Plum aliases → now point to berry */
-  --color-plum-50: var(--color-berry-50);
-  --color-plum-100: var(--color-berry-100);
-  --color-plum-200: var(--color-berry-200);
-  --color-plum-300: var(--color-berry-300);
-  --color-plum-400: var(--color-berry-500);
-  --color-plum-500: var(--color-berry-600);
+  /* Only for messages that something worked or went wrong. */
+  --color-sage-400: #2F6B45;
+  --color-sage-500: #2F6B45;
+  --color-rose-50: #FDF3F2;
+  --color-rose-200: #EFC7C3;
+  --color-rose-400: #F2A29A;
+  --color-rose-500: #B3261E;
+  --color-rose-600: #9C1F18;
 
-  --font-sans: var(--font-cormorant);
-  --font-body: var(--font-dm-sans);
-  --font-script: var(--font-great-vibes);
+  /* Small corners everywhere. */
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 6px;
+  --radius-2xl: 8px;
+  --radius-3xl: 8px;
+
+  --font-sans: var(--font-grotesk);
+  --font-body: var(--font-grotesk);
 }
 
 :root {
-  --background: #FDF8F5;
-  --foreground: #2D1F2D;
+  --background: #FFFFFF;
+  --foreground: #181413;
 }
 
 body {
@@ -121,16 +99,27 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-sans), Georgia, serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  text-wrap: balance;
+}
+h1, h2 {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+h3, h4 {
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 /* Long-form text: terms, privacy and disclaimer pages */
-.prose h1 { font-size: 2.5rem; line-height: 1.15; font-weight: 600; margin-bottom: 0.75rem; }
+.prose h1 { font-size: 2.5rem; line-height: 1.15; font-weight: 700; margin-bottom: 0.75rem; }
 .prose h2 { font-size: 1.625rem; line-height: 1.25; font-weight: 600; margin: 2.25rem 0 0.5rem; }
 .prose p { line-height: 1.7; margin-bottom: 0.75rem; max-width: 68ch; }
 
@@ -143,16 +132,16 @@ html {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--color-cream-100);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-cream-400);
+  background: var(--color-cream-300);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-pink-300);
+  background: var(--color-cream-400);
 }
 
 ::selection {
@@ -163,63 +152,9 @@ html {
 :focus-visible {
   outline: 2px solid var(--color-pink-500);
   outline-offset: 2px;
-  border-radius: 4px;
 }
 
-@keyframes fade-in {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes fade-in-slow {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes slide-up {
-  from { opacity: 0; transform: translateY(32px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.animate-fade-in {
-  animation: fade-in 0.6s ease-out forwards;
-}
-
-.animate-fade-in-slow {
-  animation: fade-in-slow 1s ease-out forwards;
-}
-
-.animate-slide-up {
-  animation: slide-up 0.8s ease-out forwards;
-}
-
-.animate-delay-100 { animation-delay: 0.1s; opacity: 0; }
-.animate-delay-200 { animation-delay: 0.2s; opacity: 0; }
-.animate-delay-300 { animation-delay: 0.3s; opacity: 0; }
-.animate-delay-400 { animation-delay: 0.4s; opacity: 0; }
-.animate-delay-500 { animation-delay: 0.5s; opacity: 0; }
-
-/* Script greeting entrance animation */
-@keyframes script-reveal {
-  0% {
-    opacity: 0;
-    transform: translateY(12px) scale(0.95);
-    filter: blur(4px);
-  }
-  60% {
-    opacity: 1;
-    transform: translateY(-2px) scale(1.02);
-    filter: blur(0px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0px);
-  }
-}
-
-.animate-script-reveal {
-  opacity: 0;
-  animation: script-reveal 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: 0.8s;
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after { animation: none !important; transition: none !important; }
 }

@@ -41,13 +41,13 @@ export default async function RoomPage({ params, searchParams }: Props) {
 
   if (room.kind === "chat") {
     const first = await call<Chat>("community_chat", { p_slug: slug, p_version: null, p_before: null });
-    return <ChatRoom key={slug} source={{ room: slug }} name={room.name} header={<PageBar title={room.name} emoji={room.emoji} note={room.description} />} first={first} isAdmin={me.isAdmin} />;
+    return <ChatRoom key={slug} source={{ room: slug }} name={room.name} header={<PageBar title={room.name} note={room.description} />} first={first} isAdmin={me.isAdmin} />;
   }
 
   if (room.kind === "library") {
     return (
       <>
-        <PageBar title={room.name} emoji={room.emoji} note={room.description}>{me.isAdmin && <Link href="/community/admin/library" className="btn btn-pink">Add something</Link>}</PageBar>
+        <PageBar title={room.name} note={room.description}>{me.isAdmin && <Link href="/community/admin/library" className="btn btn-pink">Add something</Link>}</PageBar>
         <Page><LibraryView /></Page>
       </>
     );
@@ -62,21 +62,21 @@ export default async function RoomPage({ params, searchParams }: Props) {
 
   return (
     <>
-    <PageBar title={room.name} emoji={room.emoji} note={room.description} />
+    <PageBar title={room.name} note={room.description} />
     <Page>
       {!before && room.kind === "theme" && <ThemePanel theme={now.theme} />}
       {!before && room.kind === "book" && <BookPanel book={now.book} />}
       {!before && room.kind === "devotional" && <TopicView topic={now.topic} partId={Number(query.part) || null} slug={slug} />}
       {!before && room.kind === "announcements" && now.nextEvent && (
         <section aria-label="Next Zoom call">
-          <h2 className="mb-3 text-xl font-bold">Next Zoom call</h2>
+          <h2 className="mb-3 text-xl font-semibold">Next Zoom call</h2>
           <EventCard event={now.nextEvent} />
-          <p className="mt-3"><Link href="/community/events" className="font-bold text-pink-700 hover:underline">See every event and replay</Link></p>
+          <p className="mt-3"><Link href="/community/events" className="font-semibold text-pink-700 hover:underline">See every event and replay</Link></p>
         </section>
       )}
       <section className="space-y-4" aria-label="Posts">
-        {!before && room.kind !== "announcements" && room.kind !== "posts" && <h2 className="pt-4 text-2xl font-bold">Talk about it</h2>}
-        {before && <p><Link href={`/community/rooms/${slug}`} className="font-bold text-pink-700 hover:underline">Back to the newest</Link></p>}
+        {!before && room.kind !== "announcements" && room.kind !== "posts" && <h2 className="pt-4 text-2xl font-semibold">Talk about it</h2>}
+        {before && <p><Link href={`/community/rooms/${slug}`} className="font-semibold text-pink-700 hover:underline">Back to the newest</Link></p>}
         {!before && canPost && <Composer room={slug} me={me} prompt={PROMPTS[room.kind]} />}
         <FeedList feed={feed} me={me} slug={slug} empty="New posts will show up here" />
       </section>

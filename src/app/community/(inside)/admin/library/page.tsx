@@ -27,9 +27,9 @@ export default async function AdminLibraryPage() {
   const resources = await call<Resource[]>("community_library");
   return (
     <>
-      <section className="card p-5 sm:p-7"><h2 className="mb-5 text-2xl font-bold">Add something</h2><ResourceForm /></section>
+      <section className="card p-5 sm:p-7"><h2 className="mb-5 text-2xl font-semibold">Add something</h2><ResourceForm /></section>
       {resources.map((resource) => (
-        <details key={resource.id} className="card p-5 sm:p-7"><summary className="cursor-pointer text-lg font-bold">{resource.title}</summary>
+        <details key={resource.id} className="card p-5 sm:p-7"><summary className="cursor-pointer text-lg font-semibold">{resource.title}</summary>
           <div className="mt-5"><ResourceForm resource={resource} /></div>
           <div className="mt-6 border-t border-berry-100 pt-5"><DeleteButton kind="resource" id={resource.id} question="Take this out of the library?" /></div>
         </details>

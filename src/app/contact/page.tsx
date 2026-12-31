@@ -1,16 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import {
-  Heart,
-  Mail,
-  MapPin,
-  Globe,
-  Share,
-  Send,
-  CheckCircle2,
-  AlertCircle,
-} from "lucide-react";
+import { Send, CheckCircle2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Section } from "@/components/ui/section";
 import { SOCIAL_LINKS } from "@/lib/constants";
@@ -48,20 +39,20 @@ export default function ContactPage() {
   }
 
   const inputClass =
-    "w-full px-4 py-3 rounded-xl bg-white border border-warm-200 text-warm-800 placeholder:text-warm-300 focus:border-plum-300 focus:ring-2 focus:ring-plum-100 focus:outline-none transition-all font-[family-name:var(--font-body)]";
+    "min-h-12 w-full rounded-lg border border-warm-400 bg-white px-4 py-3 text-warm-900 placeholder:text-warm-500 focus:border-pink-500 focus:outline-none focus:ring-1 focus:ring-pink-500";
 
   return (
     <>
       <section className="bg-warm-50">
-        <div className="mx-auto max-w-7xl px-6 py-20 md:py-24 lg:px-8 text-center">
-          <p className="text-sm uppercase tracking-[0.25em] text-plum-400 font-[family-name:var(--font-body)] font-medium">
+        <div className="mx-auto max-w-7xl px-6 py-14 md:py-24 lg:px-8">
+          <p className="text-base font-medium text-warm-500">
             Get In Touch
           </p>
-          <h1 className="mt-4 text-5xl md:text-6xl font-semibold text-warm-900 leading-tight">
+          <h1 className="mt-3 text-[2.8rem] leading-[1.03] text-warm-900 md:text-6xl">
             Let&apos;s{" "}
-            <span className="italic text-blush-400">connect</span>
+            connect
           </h1>
-          <p className="mt-6 max-w-2xl mx-auto text-lg text-warm-500 font-[family-name:var(--font-body)]">
+          <p className="mt-6 max-w-2xl text-lg text-warm-700">
             Whether you have a question, want to collaborate, or just want to
             say hello — I&apos;d love to hear from you.
           </p>
@@ -75,51 +66,42 @@ export default function ContactPage() {
             <h2 className="text-2xl font-semibold text-warm-800">
               Other ways to reach me
             </h2>
-            <div className="mt-8 space-y-6">
-              <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-xl bg-blush-50 flex items-center justify-center flex-shrink-0">
-                  <Mail className="h-5 w-5 text-blush-400" />
-                </div>
+            <div className="mt-6 space-y-5">
+              <div>
                 <div>
-                  <p className="font-medium text-warm-700 font-[family-name:var(--font-body)]">
+                  <p className="font-medium text-warm-900">
                     Email
                   </p>
-                  <p className="text-warm-500 font-[family-name:var(--font-body)]">
+                  <p className="text-warm-500">
                     hello@jazminemarie.com
                   </p>
                 </div>
               </div>
-              <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-xl bg-plum-50 flex items-center justify-center flex-shrink-0">
-                  <Globe className="h-5 w-5 text-plum-400" />
-                </div>
+              <div>
                 <div>
-                  <p className="font-medium text-warm-700 font-[family-name:var(--font-body)]">
+                  <p className="font-medium text-warm-900">
                     Instagram
                   </p>
                   <a
                     href={SOCIAL_LINKS.instagram}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-plum-400 hover:text-plum-500 font-[family-name:var(--font-body)]"
+                    className="text-pink-600 underline underline-offset-2 hover:text-pink-700"
                   >
                     @jazminemarie
                   </a>
                 </div>
               </div>
-              <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-xl bg-sage-50 flex items-center justify-center flex-shrink-0">
-                  <Share className="h-5 w-5 text-sage-400" />
-                </div>
+              <div>
                 <div>
-                  <p className="font-medium text-warm-700 font-[family-name:var(--font-body)]">
+                  <p className="font-medium text-warm-900">
                     Facebook
                   </p>
                   <a
                     href={SOCIAL_LINKS.facebook}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-plum-400 hover:text-plum-500 font-[family-name:var(--font-body)]"
+                    className="text-pink-600 underline underline-offset-2 hover:text-pink-700"
                   >
                     Jazmine Marie
                   </a>
@@ -127,16 +109,15 @@ export default function ContactPage() {
               </div>
             </div>
 
-            <div className="mt-12 p-6 rounded-2xl bg-warm-50 border border-warm-100">
-              <Heart className="h-8 w-8 text-blush-400 mb-3" />
+            <div className="mt-10 border-t border-warm-200 pt-6">
               <h3 className="font-semibold text-warm-800">
                 Looking to book Jazmine for an event?
               </h3>
-              <p className="mt-2 text-sm text-warm-500 font-[family-name:var(--font-body)]">
+              <p className="mt-2 text-warm-700">
                 Head over to the{" "}
                 <a
                   href="/speaking"
-                  className="text-plum-400 hover:text-plum-500 font-medium"
+                  className="text-pink-600 underline underline-offset-2 hover:text-pink-700 font-medium"
                 >
                   Speaking page
                 </a>{" "}
@@ -148,22 +129,22 @@ export default function ContactPage() {
           {/* Contact Form */}
           <div className="lg:col-span-3">
             {submitted ? (
-              <div className="text-center py-16 px-8 rounded-2xl bg-warm-50 border border-warm-100">
-                <CheckCircle2 className="h-16 w-16 text-sage-400 mx-auto mb-4" />
+              <div className="border-t-2 border-warm-900 py-8">
+                <CheckCircle2 className="mb-4 h-10 w-10 text-pink-600" />
                 <h3 className="text-2xl font-semibold text-warm-800">
                   Message sent!
                 </h3>
-                <p className="mt-2 text-warm-500 font-[family-name:var(--font-body)]">
+                <p className="mt-2 text-warm-500">
                   Thank you for reaching out. I&apos;ll get back to you as soon as I can.
                 </p>
               </div>
             ) : (
               <form
                 onSubmit={handleSubmit}
-                className="space-y-6 p-8 rounded-2xl bg-warm-50 border border-warm-100"
+                className="space-y-6"
               >
                 {error && (
-                  <div className="flex items-center gap-3 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 text-sm font-[family-name:var(--font-body)]">
+                  <div className="flex items-center gap-3 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 text-sm">
                     <AlertCircle className="h-5 w-5 flex-shrink-0" />
                     {error}
                   </div>
@@ -172,7 +153,7 @@ export default function ContactPage() {
                   <div>
                     <label
                       htmlFor="name"
-                      className="block text-sm font-medium text-warm-700 mb-1.5 font-[family-name:var(--font-body)]"
+                      className="mb-1.5 block font-medium text-warm-900"
                     >
                       Name *
                     </label>
@@ -188,7 +169,7 @@ export default function ContactPage() {
                   <div>
                     <label
                       htmlFor="email"
-                      className="block text-sm font-medium text-warm-700 mb-1.5 font-[family-name:var(--font-body)]"
+                      className="mb-1.5 block font-medium text-warm-900"
                     >
                       Email *
                     </label>
@@ -206,7 +187,7 @@ export default function ContactPage() {
                 <div>
                   <label
                     htmlFor="subject"
-                    className="block text-sm font-medium text-warm-700 mb-1.5 font-[family-name:var(--font-body)]"
+                    className="mb-1.5 block font-medium text-warm-900"
                   >
                     Subject
                   </label>
@@ -222,7 +203,7 @@ export default function ContactPage() {
                 <div>
                   <label
                     htmlFor="message"
-                    className="block text-sm font-medium text-warm-700 mb-1.5 font-[family-name:var(--font-body)]"
+                    className="mb-1.5 block font-medium text-warm-900"
                   >
                     Message *
                   </label>

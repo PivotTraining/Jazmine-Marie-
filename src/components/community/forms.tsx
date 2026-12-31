@@ -49,7 +49,7 @@ export function ActionForm({ action, submit, children, clearOnSave = false, clas
 
 export function Result({ result }: { result: ActionResult | null }) {
   return (
-    <p role="status" className={`text-sm font-semibold ${result?.ok ? "text-sage-500" : "text-pink-700"}`}>{result?.message ?? ""}</p>
+    <p role="status" className={`text-sm font-medium ${result?.ok ? "text-sage-500" : "text-pink-700"}`}>{result?.message ?? ""}</p>
   );
 }
 
@@ -76,7 +76,7 @@ export function ActionButton({ work, children, confirm, className = "btn btn-lin
   if (asking && confirm) {
     return (
       <span className="inline-flex flex-wrap items-center gap-2">
-        <span className="text-sm font-semibold">{confirm}</span>
+        <span className="text-sm font-medium">{confirm}</span>
         <button type="button" onClick={go} disabled={pending} className="btn btn-pink btn-small">{pending ? "Working…" : "Yes"}</button>
         <button type="button" onClick={() => setAsking(false)} disabled={pending} className="btn btn-line btn-small">No</button>
       </span>
@@ -85,7 +85,7 @@ export function ActionButton({ work, children, confirm, className = "btn btn-lin
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
       <button type="button" disabled={pending} onClick={() => (confirm ? setAsking(true) : go())} className={className}>{children}</button>
-      {error && <span role="alert" className="text-sm font-semibold text-pink-700">{error}</span>}
+      {error && <span role="alert" className="text-sm font-medium text-pink-700">{error}</span>}
     </span>
   );
 }
@@ -112,7 +112,7 @@ export function Area({ label, name, hint, rows = 4, ...input }: { label: string;
 
 export function Check({ label, name, defaultChecked }: { label: string; name: string; defaultChecked?: boolean }) {
   return (
-    <label className="flex min-h-11 items-center gap-3 font-semibold">
+    <label className="flex min-h-11 items-center gap-3 font-medium">
       <input type="checkbox" name={name} defaultChecked={defaultChecked} className="h-5 w-5 accent-pink-600" />
       {label}
     </label>

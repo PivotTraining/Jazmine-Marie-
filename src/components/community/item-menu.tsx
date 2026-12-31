@@ -52,16 +52,16 @@ export function ItemMenu({ kind, id, author, mine, isAdmin, pinned, onEdit, onCh
     } catch { setMessage("That didn't go through. Try again."); }
   });
 
-  const item = "block w-full rounded-xl px-3 py-2.5 text-left font-semibold hover:bg-pink-50";
+  const item = "block min-h-11 w-full rounded-md px-3 py-2.5 text-left hover:bg-berry-50";
   return (
     <div ref={box} className="relative shrink-0">
-      <button type="button" onClick={toggle} aria-expanded={open} aria-label={`More for this ${word}`} className="flex h-9 w-9 items-center justify-center rounded-full text-berry-600 hover:bg-pink-50">
+      <button type="button" onClick={toggle} aria-expanded={open} aria-label={`More for this ${word}`} className="flex h-11 w-11 lg:h-9 lg:w-9 items-center justify-center rounded-lg text-berry-500 hover:bg-berry-50">
         <MoreHorizontal className="h-5 w-5" />
       </button>
       {open && step !== "menu" && <div aria-hidden onClick={() => setOpen(false)} className="fixed inset-0 z-40 bg-berry-900/50" />}
       {open && (
-        <div className={`rounded-2xl bg-white text-[0.95rem] shadow-xl ring-1 ring-berry-100 ${step === "menu" ? `absolute right-0 z-30 w-72 p-2 ${up ? "bottom-10" : "top-10"}` : "fixed left-1/2 top-1/2 z-50 max-h-[90dvh] w-[min(26rem,92vw)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto p-4"}`}>
-          {step !== "menu" && <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full hover:bg-pink-50"><X className="h-5 w-5" /></button>}
+        <div className={`rounded-lg bg-white text-[0.95rem] shadow-lg ring-1 ring-berry-200 ${step === "menu" ? `absolute right-0 z-30 w-72 p-2 ${up ? "bottom-10" : "top-10"}` : "fixed left-1/2 top-1/2 z-50 max-h-[90dvh] w-[min(26rem,92vw)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto p-4"}`}>
+          {step !== "menu" && <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="absolute right-3 top-3 flex h-11 w-11 lg:h-9 lg:w-9 items-center justify-center rounded-lg hover:bg-berry-50"><X className="h-5 w-5" /></button>}
           {step === "menu" && (
             <>
               {mine && onEdit && <button type="button" className={item} onClick={() => { setOpen(false); onEdit(); }}>Edit</button>}
@@ -73,14 +73,14 @@ export function ItemMenu({ kind, id, author, mine, isAdmin, pinned, onEdit, onCh
           )}
           {step === "remove" && (
             <div className="p-2">
-              <p className="font-semibold">Take down this {word}?</p>
+              <p className="font-medium">Take down this {word}?</p>
               {!mine && <p className="mt-1 text-sm text-berry-600">Members stop seeing it. You can put it back from Reports.</p>}
               <button type="button" disabled={pending} onClick={() => run(() => removeItem(kind, id), "close")} className="btn btn-pink btn-small mt-3">{pending ? "Working…" : "Take it down"}</button>
             </div>
           )}
           {step === "hide" && (
             <div className="p-2">
-              <p className="font-semibold">Hide {author.name}?</p>
+              <p className="font-medium">Hide {author.name}?</p>
               <p className="mt-1 text-sm text-berry-600">You won&apos;t see her posts or messages. She won&apos;t be told, and you can undo it on your profile.</p>
               <button type="button" disabled={pending} onClick={() => run(() => hideMember(author.id, true), "close")} className="btn btn-pink btn-small mt-3">{pending ? "Working…" : "Hide her"}</button>
             </div>
@@ -88,19 +88,19 @@ export function ItemMenu({ kind, id, author, mine, isAdmin, pinned, onEdit, onCh
           {step === "report" && (
             <div className="p-2">
               <fieldset>
-                <legend className="mb-1 font-bold">What&apos;s wrong with it?</legend>
+                <legend className="mb-1 font-semibold">What&apos;s wrong with it?</legend>
                 {REASONS.map(([value, label]) => (
-                  <label key={value} className="flex min-h-10 items-center gap-3 py-1">
+                  <label key={value} className="flex min-h-11 items-center gap-3 py-1">
                     <input type="radio" name={name} value={value} checked={reason === value} onChange={() => setReason(value)} className="h-4 w-4 accent-pink-600" />{label}
                   </label>
                 ))}
               </fieldset>
-              {reason === "unsafe" && <p className="mt-2 rounded-xl bg-pink-50 p-3 text-sm">If someone is in danger right now, call 911. For a mental health crisis in the US, call or text 988 any time.</p>}
+              {reason === "unsafe" && <p className="mt-2 border-l-2 border-pink-600 pl-3 text-sm">If someone is in danger right now, call 911. For a mental health crisis in the US, call or text 988 any time.</p>}
               <textarea value={note} onChange={(event) => setNote(event.target.value)} maxLength={1000} rows={2} aria-label="Anything to add?" placeholder="Anything to add?" className="field mt-2" />
               <button type="button" disabled={pending || !reason} onClick={() => run(() => reportItem(kind, id, reason, note), "done")} className="btn btn-pink btn-small mt-3">{pending ? "Sending…" : "Send report"}</button>
             </div>
           )}
-          <p role="status" className={`px-3 text-sm font-semibold ${message ? "py-2" : ""} ${step === "done" ? "pr-10 text-base" : ""}`}>{message}</p>
+          <p role="status" className={`px-3 text-sm font-medium ${message ? "py-2" : ""} ${step === "done" ? "pr-10 text-base" : ""}`}>{message}</p>
         </div>
       )}
     </div>
